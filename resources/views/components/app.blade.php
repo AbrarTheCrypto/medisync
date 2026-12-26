@@ -52,6 +52,7 @@
                 <a class="item" href="{{ route('account') }}"><x-icon name="settings"/>{{ __('Settings') }}</a>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="item"><x-icon name="log-out"/>{{ __('Log out') }}</button></form>
             </div>
+            <button class="round day" type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Dark mode') }}"><x-icon name="moon"/><x-icon name="sun"/></button>
             @if ($current)<a class="sos" href="{{ route('emergency', $current) }}"><x-icon name="phone"/>{{ isBangla() ? 'জরুরি' : 'SOS' }}</a>@endif
         </header>
 

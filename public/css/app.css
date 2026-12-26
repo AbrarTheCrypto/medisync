@@ -86,6 +86,8 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .who, .sos { font-size: min(1rem, 5.6vw); }
 .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sos { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 16px; border-radius: 99px; background: #b3261e; color: #fff; font-weight: 700; text-decoration: none; }
+.bar .day { margin-left: auto; } .bar .day + .sos { margin-left: 0; }
+[data-theme="dark"] .day .icon:first-child, .day .icon:last-child { display: none; } [data-theme="dark"] .day .icon:last-child { display: block; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; color: inherit; font: 700 1.12rem/1.15 var(--head); text-decoration: none; }
 .brand img { flex: none; }
 
@@ -596,8 +598,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
-.sun-moves::view-transition-old(root), .sun-moves::view-transition-new(root) { animation: none; mix-blend-mode: normal; }   /* light and dark, see js/theme.js */
-.to-dark::view-transition-old(root) { z-index: 1; }
+.day-turns::view-transition-old(root), .day-turns::view-transition-new(root) { animation: none; mix-blend-mode: normal; }   /* light and dark, see js/theme.js */
 
 @page { size: A4; margin: 12mm; }
 @media print {

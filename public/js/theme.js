@@ -29,31 +29,33 @@
 
   /* For the settings page: light, dark, or nothing to follow the phone */
   window.chosenTheme = chosen;
-  window.setTheme = choice => {
+  window.setTheme = (choice, button) => {
     root.dataset.chosen = choice;
     try { choice ? localStorage.setItem('theme', choice) : localStorage.removeItem('theme'); } catch { /* it still works for this visit */ }
-    wanted(choice) === root.dataset.theme ? paint() : sunrise(paint, wanted(choice));
+    wanted(choice) === root.dataset.theme ? paint() : turn(paint, button);
   };
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-theme-toggle]')) setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    const button = event.target.closest('[data-theme-toggle]');
+    if (button) setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', button);
   });
 
-  /* The light page rises like the sun over the dark one. When it gets dark, the same film runs backwards. */
-  async function sunrise(change, theme) {
+  /* Day and night: the other page opens as a circle from the button that was pressed. */
+  async function turn(change, button) {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
 
-    root.classList.add('sun-moves', 'to-' + theme);                  // app.css: the light page lies on top
+    const box = button?.getBoundingClientRect() ?? { left: innerWidth, top: 0, width: 0, height: 0 };
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    root.classList.add('day-turns');                                 // app.css: no other movement now
     const film = document.startViewTransition(change);
     await film.ready.catch(() => {});
-
-    const sun = Math.min(innerWidth, innerHeight) * .18, middle = 'at 50% 46%';
-    const steps = [`circle(${sun}px at 50% ${innerHeight + sun}px)`, `circle(${sun}px ${middle})`, `circle(${Math.hypot(innerWidth, innerHeight)}px ${middle})`];
-    const move = root.animate({ clipPath: theme === 'dark' ? steps.reverse() : steps }, {
-      duration: 1200, easing: 'ease-in-out', fill: 'both', pseudoElement: `::view-transition-${theme === 'dark' ? 'old' : 'new'}(root)`,
+    const circle = root.animate({ clipPath: [0, far].map(size => `circle(${size}px at ${x}px ${y}px)`) }, {
+      duration: 900, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both', pseudoElement: '::view-transition-new(root)',
     });
 
     await film.finished.catch(() => {});
-    move.cancel();
-    root.classList.remove('sun-moves', 'to-' + theme);
+    circle.cancel();
+    root.classList.remove('day-turns');
   }
 })();
