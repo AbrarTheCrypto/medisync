@@ -75,7 +75,7 @@
             <div class="stack">
                 @if ($answer)
                     <a class="note" href="{{ route('checkups', $person) }}#checkup-{{ $answer->id }}">
-                        <x-icon name="stethoscope"/><span><b>{{ __(':doctor answered', ['doctor' => $answer->doctorName()]) }}</b><br>{{ Str::limit($answer->advice, 110) }}</span>
+                        <x-icon name="stethoscope"/><span><b>{{ __(':doctor answered', ['doctor' => $answer->doctorName()]) }}</b>@if ($answer->doctor?->isSample()) <span class="tag">{{ __('Example') }}</span>@endif<br>{{ Str::limit($answer->advice, 110) }}</span>
                     </a>
                 @endif
 

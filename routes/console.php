@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Support\DemoWorld;
 use App\Support\Reminders;
+use App\Support\SampleDoctors;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -33,6 +34,11 @@ Artisan::command('admin:create {email}', function (string $email) {
     $admin->forceFill(['role' => 'admin'])->save();
     $this->info('Admin ready. Log in at '.route('login'));
 })->purpose('Make the admin account');
+
+Artisan::command('doctors:sample', function () {
+    config('app.sample_doctors') ? SampleDoctors::add() : SampleDoctors::remove();
+    $this->info(config('app.sample_doctors') ? 'The sample doctors are there' : 'No sample doctors');
+})->purpose('Add the invented doctors, or remove them with their answers when SAMPLE_DOCTORS=false');
 
 Artisan::command('demo:clean', function () {
     $this->info(DemoWorld::clean().' old practice accounts removed');

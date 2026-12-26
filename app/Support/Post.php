@@ -21,6 +21,10 @@ class Post
     /** False when the mail did not leave: too many, or the mail server gave no answer. */
     public static function send(string $email, Letter $letter): bool
     {
+        if (str_ends_with($email, '.invalid')) {             // the invented doctors have no mailbox
+            return false;
+        }
+
         $limits = [
             ["mail to $email", 5, self::HOUR],
             ['mail from '.BlockAbusers::address(request()), 40, self::HOUR],          // a whole class can sit behind one address

@@ -6,6 +6,7 @@ use App\Models\Checkup;
 use App\Models\Doctor;
 use App\Models\Person;
 use App\Support\DoctorScore;
+use App\Support\SampleDoctors;
 use Illuminate\Http\Request;
 
 /** The family's side: choose a checked doctor, ask, read the answer, close the question or complain. */
@@ -17,7 +18,7 @@ class CheckupController extends Controller
             ->when($request->query('specialty'), fn ($q, $specialty) => $q->where('specialty', $specialty))
             ->get()
             ->map(fn ($doctor) => (object) ['doctor' => $doctor, 'score' => DoctorScore::for($doctor)])
-            ->sortByDesc(fn ($row) => $row->score ?? 50)->values();        // new doctors stand in the middle, not at the end
+            ->sortBy(fn ($row) => [$row->doctor->isSample(), -($row->score ?? 50)])->values();      // real doctors first, new ones stand in the middle
 
         return view('checkups.index', [
             'person' => $person,
@@ -38,7 +39,7 @@ class CheckupController extends Controller
         $this->mayAsk($request, $person, $doctor);
         $data = $request->validate([
             'question' => ['required', 'string', 'min:10', 'max:1000'],
-            'agree' => ['accepted'],                        // the doctor will see the report
+            'agree' => $doctor->isSample() ? [] : ['accepted'],                                      // the doctor will see the report
         ]);
 
         $sent = $person->oneAtATime(function () use ($request, $person, $doctor, $data) {
@@ -48,13 +49,17 @@ class CheckupController extends Controller
                 return false;
             }
 
-            $person->checkups()->create([
+            $question = $person->checkups()->create([
                 'doctor_id' => $doctor->id,
                 'asked_by' => $request->user()->id,
                 'question' => $data['question'],
                 'status' => 'sent',
             ]);
-            $person->log('doctor.asked', $doctor->user->name);
+            $person->log('doctor.asked', $doctor->name());
+
+            if ($doctor->isSample()) {                      // nobody sits at the other end, the app answers at once
+                $question->update(['status' => 'answered', 'advice' => SampleDoctors::answer($doctor, $person, $data['question']), 'seen_at' => now(), 'answered_at' => now()]);
+            }
 
             return true;
         });
@@ -63,7 +68,7 @@ class CheckupController extends Controller
             return back()->withInput()->withErrors(['question' => __('This doctor already has an open question from you. Wait for the answer first.')]);
         }
 
-        return redirect()->route('checkups', $person)->with('done', __('Sent to the doctor'));
+        return redirect()->route('checkups', $person)->with('done', $doctor->isSample() ? __('The answer is here') : __('Sent to the doctor'));
     }
 
     /** The doctor can not open the report after this. */
@@ -84,10 +89,10 @@ class CheckupController extends Controller
         return back()->with('done', __('Sent to the admin'));
     }
 
-    /** Only a checked doctor of the same room who can log in, and never about the invented people of the example. */
+    /** Only a checked doctor of the same room who can log in. A real doctor gets no questions about invented people. */
     private function mayAsk(Request $request, Person $person, Doctor $doctor): void
     {
-        abort_if($person->is_sample, 403);
+        abort_if($person->is_sample && ! $doctor->isSample(), 403);
         abort_if($doctor->status !== 'verified' || $doctor->user->blocked_at || $doctor->user->demo_room !== $request->user()->demo_room, 404);
     }
 }

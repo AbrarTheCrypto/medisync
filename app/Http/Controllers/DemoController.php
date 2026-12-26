@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Person;
 use App\Support\DemoWorld;
+use App\Support\SampleFamily;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,10 +30,18 @@ class DemoController extends Controller
         return redirect($user->homeUrl());
     }
 
-    /** "Remove the example": the invented father and mother go, the own profiles stay. */
+    /** "Start the example again": as fresh as in a new account, for example before a presentation. */
+    public function newSample(Request $request)
+    {
+        SampleFamily::for($request->user());
+
+        return redirect()->route('app')->with('done', __('The example family is new again.'));
+    }
+
+    /** "Remove the example": the invented family goes, the own profiles stay. */
     public function removeSample(Request $request)
     {
-        Person::where('created_by', $request->user()->id)->whereNull('owner_id')->where('is_sample', true)->delete();
+        SampleFamily::remove($request->user());
 
         return redirect()->route('app')->with('done', __('The example is gone. Now it is your family.'));
     }

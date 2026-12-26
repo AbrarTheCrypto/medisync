@@ -7,4 +7,7 @@ return [
 
     // The practice rooms: try the app as son, father, doctor and admin without an account. Off on the live site, there everybody opens an account.
     'demo' => (bool) env('DEMO_ROOMS', env('APP_ENV') !== 'production'),
+
+    // Three invented doctors who are answered for by the app. False, and "php artisan doctors:sample" removes them.
+    'sample_doctors' => (bool) env('SAMPLE_DOCTORS', true),
 ];

@@ -21,8 +21,8 @@
             <tbody>
                 @foreach ($rows as $row)
                     <tr>
-                        <th scope="row">{{ $row->doctor->displayName() }}<br><span class="small soft">{{ __('BMDC :no', ['no' => $row->doctor->bmdc_no]) }}</span></th>
-                        <td>{{ __($row->doctor->specialty) }}, {{ $row->doctor->district }}</td>
+                        <th scope="row">{{ $row->doctor->displayName() }} @if ($row->doctor->isSample())<span class="tag">{{ __('Example') }}</span>@endif<br><span class="small soft">{{ __('BMDC :no', ['no' => $row->doctor->bmdc_no]) }}</span></th>
+                        <td>{{ $row->doctor->place(hospital: false) }}</td>
                         <td>
                             <x-tag :is="$row->doctor->status" :text="$names[$row->doctor->status]"/>
                             @if ($row->doctor->user->blocked_at)<x-tag is="suspended" :text="__('Blocked')"/>@endif

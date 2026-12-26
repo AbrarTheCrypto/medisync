@@ -391,6 +391,8 @@ body:has(.urgent) { --ground: #fdeceb; } .urgent { --tint: #fff; --key-soft: #ff
 .answer h2, .topic h2 { margin-bottom: 12px; }
 .answer > .note { margin-bottom: 26px; }
 .answer > footer { margin: 30px 0 14px; }
+.says { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-bottom: 28px; } .says .face { width: 54px; height: 54px; }
+.says h2 { margin: 0; font-size: 1.15rem; } .says blockquote { margin: 10px 0 8px; font-size: 1.06rem; }
 .steps { counter-reset: step; display: grid; gap: 14px; }
 .steps li { position: relative; min-height: 34px; padding: 3px 0 0 48px; font-size: 1.08rem; line-height: 1.5; counter-increment: step; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--key-soft); color: var(--key); font: 700 1.1rem/1 var(--head); }

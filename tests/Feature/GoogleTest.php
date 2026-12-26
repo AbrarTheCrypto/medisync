@@ -46,7 +46,7 @@ class GoogleTest extends TestCase
         $user = auth()->user();
         $this->assertSame(['Rafi Ahmed', 'rafi@gmail.com', 'member', '1234567890', null], [$user->name, $user->email, $user->role, $user->google_id, $user->password]);
         $this->assertNotNull($user->email_verified_at);
-        $this->assertSame(2, $user->people()->count());
+        $this->assertSame(3, $user->people()->count());
         Mail::assertSent(Letter::class, fn ($mail) => $mail->hasTo('Rafi@gmail.com') && $mail->code === null);
         Http::assertSent(fn ($sent) => $sent['client_secret'] === 'our-secret' && $sent['code'] === 'abc' && strlen($sent['code_verifier']) === 64);
 

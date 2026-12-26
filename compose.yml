@@ -28,6 +28,8 @@ services:
       MAIL_FROM_ADDRESS: no-reply@medisync.uniquelabz.com
       # true: the log in page has four practice accounts (son, father, doctor, admin), for a presentation
       DEMO_ROOMS: ${DEMO_ROOMS:-false}
+      # true: three invented doctors answer by the rules of the app. false: they and their answers are removed at the next start
+      SAMPLE_DOCTORS: ${SAMPLE_DOCTORS:-true}
     mem_limit: 1g
     cpus: 1.5
     pids_limit: 200

@@ -21,6 +21,7 @@
             <p class="note"><x-icon name="activity"/><span>{{ __('This is the second measurement. The average of both is :bp. Tell the doctor this number.', ['bp' => num($average['systolic'].'/'.$average['diastolic'])]) }}</span></p>
         @endif
         @if ($steps->call)<x-danger :signs="$steps->danger" first/>@endif
+        <x-says :person="$person" :reading="$reading"/>
 
         <div class="cols">
             <div class="stack">

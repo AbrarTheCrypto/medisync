@@ -9,7 +9,7 @@ use App\Models\Reading;
 use App\Models\User;
 
 /**
- * An invented father and mother with three months of data.
+ * An invented father, mother and son with three months of data.
  * A new account starts with them, so that every page shows how it works. The practice rooms (DemoWorld) use them too.
  */
 class SampleFamily
@@ -21,22 +21,28 @@ class SampleFamily
     /** $keeper looks after the profiles and writes the readings. */
     public function __construct(private User $keeper) {}
 
-    /** The example in a new account. The user removes it with one tap. */
+    /** The example in a new account. The user removes it with one tap, or lets it start again. */
     public static function for(User $user): void
     {
+        self::remove($user);
         $family = new self($user);
         $father = $family->father();
-        $mother = $family->mother();
 
-        foreach ([$father, $mother] as $person) {
+        foreach ([$father, $family->mother(), $family->son()] as $person) {
             $person->forceFill(['is_sample' => true])->save();
             $person->log('profile.created');
         }
 
         $father->checkups()->create([
-            'asked_by' => $user->id, 'question' => __(self::QUESTION), 'advice' => __(self::ANSWER), 'status' => 'answered',
+            'doctor_id' => SampleDoctors::of('Heart')?->id, 'asked_by' => $user->id, 'question' => __(self::QUESTION), 'advice' => __(self::ANSWER), 'status' => 'answered',
             'seen_at' => now()->subDays(2), 'answered_at' => now()->subDay(), 'next_visit' => today()->addDays(12),
         ]);
+    }
+
+    /** Only the example goes, the own profiles stay. */
+    public static function remove(User $user): void
+    {
+        Person::where('created_by', $user->id)->whereNull('owner_id')->where('is_sample', true)->delete();
     }
 
     public function father(?User $owner = null): Person
@@ -83,9 +89,9 @@ class SampleFamily
         return $mother;
     }
 
-    public function son(): Person
+    public function son(?User $owner = null): Person
     {
-        $son = $this->person($this->keeper, __('Arif Rahman'), 'Me', 1999, 'male', 'B+', null, null);
+        $son = $this->person($owner, __('Arif Rahman'), $owner ? 'Me' : 'Son', 1999, 'male', 'B+', null, null);
 
         $this->medicine($son, 'Calnor', [1, 0, 0, 1], 'after', 'round', 'white', 26);
         $this->medicine($son, 'Indever 20 mg', [1, 0, 0, 1], 'after', 'round', 'pink', 31);

@@ -19,6 +19,7 @@ if [ -n "${MAIL_PASSWORD:-}" ]; then export MAIL_MAILER=smtp; else export MAIL_M
 
 php artisan migrate --force
 php artisan optimize
+php artisan doctors:sample || true                          # invented doctors, or none when SAMPLE_DOCTORS=false
 
 # Laravel's own timetable: reminders every minute, old practice rooms every hour (routes/console.php)
 (while sleep 60; do php artisan schedule:run --quiet || true; done) &

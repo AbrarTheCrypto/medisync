@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SampleDoctors;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -59,6 +60,29 @@ class Doctor extends Model
 
     public function displayName(): string
     {
-        return __('Dr.').' '.preg_replace('/^(dr|ডা)[ঃ.:\s]+/iu', '', $this->user->name);
+        return __('Dr.').' '.preg_replace('/^(dr|ডা)[ঃ.:\s]+/iu', '', $this->name());
+    }
+
+    public function name(): string
+    {
+        return $this->words($this->user->name);
+    }
+
+    /** Heart, Shapla Hospital, Dhaka */
+    public function place(bool $hospital = true): string
+    {
+        return implode(', ', array_filter([__($this->specialty), $hospital ? $this->words($this->hospital) : null, $this->words($this->district)]));
+    }
+
+    /** Invented, and the app answers for this doctor: see SampleDoctors. */
+    public function isSample(): bool
+    {
+        return $this->certificate === SampleDoctors::MARK && $this->user->demo_room === null;
+    }
+
+    /** Only our own invented names are translated. What a real doctor has typed stays as it is. */
+    private function words(string $text): string
+    {
+        return $this->isSample() ? __($text) : $text;
     }
 }

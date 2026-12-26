@@ -90,7 +90,7 @@ class DemoWorld
             [12, $karim, 'card.on', null],
         ]);
         $this->history($family->mother(), [[35, $arif, 'profile.created', null]]);
-        $family->son();
+        $family->son($arif);
 
         // Doctors: three were checked by the admin, one is waiting.
         $farhana = $this->doctor('doctor', __('Farhana Islam'), 'DEMO-101', 'Heart', __('Shapla Hospital (demo)'), 'Dhaka', 'verified', joined: 75);

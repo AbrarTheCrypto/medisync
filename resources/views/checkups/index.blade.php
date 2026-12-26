@@ -1,8 +1,11 @@
-@php $can = auth()->user()->can('manage', $person); @endphp
+@php
+    $can = auth()->user()->can('manage', $person);
+    $samples = $doctors->contains(fn ($row) => $row->doctor->isSample());
+@endphp
 <x-app :person="$person" :title="__('Doctor')" nav="doctor">
     <div class="page" id="page">
         <x-title :text="__('Ask a doctor')">
-            <x-slot:sub>{{ __('Every doctor here sent a certificate and an admin checked it. Not for emergencies: then call 999.') }}</x-slot:sub>
+            <x-slot:sub>{{ $samples ? __('Doctors marked as an example are invented, the app answers for them at once. Not for emergencies: then call 999.') : __('Every doctor here sent a certificate and an admin checked it. Not for emergencies: then call 999.') }}</x-slot:sub>
         </x-title>
 
         @if ($checkups->isNotEmpty())
@@ -11,7 +14,7 @@
                 @foreach ($checkups as $checkup)
                     <article class="panel" id="checkup-{{ $checkup->id }}">
                         <header class="row apart wrap">
-                            <h3>{{ $checkup->doctorName() }}</h3>
+                            <h3>{{ $checkup->doctorName() }} @if ($checkup->doctor?->isSample())<span class="tag">{{ __('Example') }}</span>@endif</h3>
                             <x-progress :checkup="$checkup"/>
                         </header>
                         <p class="soft">{{ $checkup->question }}</p>
@@ -21,7 +24,7 @@
                                 @if ($checkup->next_visit)<span class="tag"><x-icon name="calendar-days"/>{{ __('Next visit: :day', ['day' => day($checkup->next_visit)]) }}</span>@endif
                             </div>
                         @endif
-                        @if ($can)
+                        @if ($can && ! $checkup->doctor?->isSample())
                             <footer class="row wrap">
                                 @if ($checkup->isOpen())
                                     <form method="post" action="{{ route('checkup.close', [$person, $checkup]) }}">@csrf<button class="btn line slim"><x-icon name="lock"/>{{ __('Close, the doctor sees nothing more') }}</button></form>
@@ -48,7 +51,7 @@
 
         <section aria-labelledby="h-doctors">
             <div class="row apart wrap">
-                <h2 id="h-doctors">{{ __('Verified doctors') }}</h2>
+                <h2 id="h-doctors">{{ $samples ? __('Doctors') : __('Verified doctors') }}</h2>
                 <form method="get" class="row">
                     <label class="hide" for="specialty">{{ __('Kind of doctor') }}</label>
                     <select id="specialty" name="specialty" data-send>
@@ -58,17 +61,17 @@
                     <noscript><button class="btn slim">{{ __('Show') }}</button></noscript>
                 </form>
             </div>
-            @if ($person->is_sample)<p class="soft">{{ __('This is an example. Add your own family, then you can ask a doctor.') }}</p>@endif
+            @if ($person->is_sample && ! $samples)<p class="soft">{{ __('This is an example. Add your own family, then you can ask a doctor.') }}</p>@endif
             <ul class="lines doctors">
                 @forelse ($doctors as $row)
                     <li>
                         <x-trust :score="$row->score"/>
                         <div class="text">
-                            <h3>{{ $row->doctor->displayName() }} <x-icon name="badge-check" class="good"/></h3>
-                            <p class="soft">{{ __($row->doctor->specialty) }}, {{ $row->doctor->hospital }}, {{ $row->doctor->district }}</p>
+                            <h3>{{ $row->doctor->displayName() }} @if ($row->doctor->isSample())<span class="tag">{{ __('Example') }}</span>@else<x-icon name="badge-check" class="good"/>@endif</h3>
+                            <p class="soft">{{ $row->doctor->place() }}</p>
                             <p class="small soft">{{ __('BMDC :no', ['no' => $row->doctor->bmdc_no]) }}</p>
                         </div>
-                        @if ($can && ! $person->is_sample)<a class="btn slim" href="{{ route('checkup.create', [$person, $row->doctor]) }}" aria-label="{{ __('Ask :doctor', ['doctor' => $row->doctor->displayName()]) }}">{{ __('Ask') }}</a>@endif
+                        @if ($can && (! $person->is_sample || $row->doctor->isSample()))<a class="btn slim" href="{{ route('checkup.create', [$person, $row->doctor]) }}" aria-label="{{ __('Ask :doctor', ['doctor' => $row->doctor->displayName()]) }}">{{ __('Ask') }}</a>@endif
                     </li>
                 @empty
                     <li class="soft">{{ request('specialty') ? __('No doctor of this kind yet. Choose another one.') : __('No verified doctor yet. Until then call the health line of the government, day and night.') }} <a class="btn line slim" href="tel:16263"><x-icon name="phone"/>{{ num(16263) }}</a></li>

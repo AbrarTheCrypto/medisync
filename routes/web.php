@@ -88,6 +88,7 @@ Route::middleware(['auth', 'role:member'])->group(function () {
     Route::get('people/new', [PersonController::class, 'create'])->name('person.create');
     Route::post('people', [PersonController::class, 'store'])->name('person.store');
 
+    Route::post('sample', [DemoController::class, 'newSample'])->middleware('throttle:invite')->name('sample.store');
     Route::delete('sample', [DemoController::class, 'removeSample'])->name('sample.destroy');
 
     Route::get('invite/{token}', [InviteController::class, 'show'])->middleware('throttle:public')->name('invite');

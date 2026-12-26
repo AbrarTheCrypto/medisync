@@ -49,6 +49,14 @@
                 </section>
 
                 <x-reminders class="panel"/>
+
+                @unless ($user->demo_room)
+                    <section class="panel" aria-labelledby="h-example">
+                        <h2 id="h-example">{{ __('The example family') }}</h2>
+                        <p class="soft">{{ __('An invented father, mother and son with medicines and measurements, to try everything. Your own family stays as it is.') }}</p>
+                        <form method="post" action="{{ route('sample.store') }}">@csrf<button class="btn line"><x-icon name="refresh-cw"/>{{ __('Start the example again') }}</button></form>
+                    </section>
+                @endunless
             @endif
 
             <section class="panel" aria-labelledby="h-account">

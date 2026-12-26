@@ -73,18 +73,18 @@ class ProfileTest extends TestCase
     {
         [$other, $me] = [$this->register(), $this->register()];
         foreach ($me->people()->get() as $person) {
-            $this->assertSame([true, 4], [$person->is_sample, $person->medicines()->count()]);
+            $this->assertSame([true, $person->relation === 'Son' ? 5 : 4], [$person->is_sample, $person->medicines()->count()]);
             $this->get(route('today', $person))->assertOk()->assertSee(route('sample.destroy'));
         }
 
         $this->get(route('today', $me->people()->first()))->assertSee('The numbers are coming down well.');              // the answer of a doctor
 
         $own = $this->profileMadeBy($me);                    // the own profiles come first
-        $this->assertSame(['Abba', 'Karim Rahman', 'Salma Rahman'], $me->people()->pluck('name')->all());
+        $this->assertSame(['Abba', 'Karim Rahman', 'Salma Rahman', 'Arif Rahman'], $me->people()->pluck('name')->all());
         $this->logInAs($me)->get(route('today', $own))->assertOk()->assertDontSee(route('sample.destroy'));
 
         $this->delete(route('sample.destroy'))->assertRedirect(route('app'));
-        $this->assertSame([['Abba'], 2], [$me->people()->pluck('name')->all(), $other->people()->count()]);
+        $this->assertSame([['Abba'], 3], [$me->people()->pluck('name')->all(), $other->people()->count()]);
     }
 
     /** Or "Remove the example" could delete a profile that belongs to someone else by then. */

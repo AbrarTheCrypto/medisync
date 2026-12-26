@@ -47,7 +47,7 @@ class SignUpTest extends TestCase
         $this->assertSame(['rafi@example.com', 'member'], [$user->email, $user->role]);
         $this->assertNotNull($user->email_verified_at);
         $this->assertTrue(Hash::check('secret123', $user->password));
-        $this->assertSame(2, $user->people()->where('is_sample', true)->count());                // the example family
+        $this->assertSame(3, $user->people()->where('is_sample', true)->count());                // the example family
         $this->assertNull(session('sign-up'));
     }
 

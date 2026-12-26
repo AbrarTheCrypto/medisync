@@ -65,7 +65,7 @@ class SafetyTest extends TestCase
 
         $this->assertEqualsCanonicalizing([
             'login', 'register', 'register/code', 'forgot-password', 'reset-password', 'account/password', 'account',
-            'demo/{role}', 'invite/{token}', 'people/{person}/invites', 'desk/papers',
+            'demo/{role}', 'sample', 'invite/{token}', 'people/{person}/invites', 'desk/papers',
             'people/{person}/ask/{doctor}', 'people/{person}/checkups/{checkup}/complaint', 'people/{person}/prescription', 'blood/requests', 'blood/requests/{id}/answer',
         ], $forms->values()->all());
     }

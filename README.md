@@ -28,7 +28,7 @@ It opens in Bangla, can be switched to English, and has its own layout for phone
 | Blood bank | A family asks for blood, and the donors of the same district whose group fits see it at once. Both phone numbers stay hidden until a donor taps I can give. |
 | Report and emergency card | 30 days on two pages to print, and a card with a QR code that shows blood group, allergies and phone numbers. |
 
-A new account starts with an invented father and mother full of data, so every page shows how it works. One tap removes them.
+A new account starts with an invented father, mother and son full of data, so every page shows how it works. One tap removes them, and in the settings one tap lets the example start again.
 
 ## Run it on your computer
 
@@ -41,6 +41,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
+php artisan doctors:sample
 php artisan serve
 ```
 
@@ -57,6 +58,12 @@ On your own computer the log in page has four buttons: son, father, doctor and a
 On a live site these buttons are off, there everybody opens an account. For a presentation `DEMO_ROOMS=true` turns them on.
 
 Nobody can register as an admin. The only way is `php artisan admin:create you@example.com`.
+
+## The sample doctors
+
+Three invented doctors are there from the start: one for pressure, one for sugar, one for both. After a measurement the doctor says what the number means and what to do, and a question gets its answer at once. No person writes these answers. `SampleDoctors.php` takes them from the last measurement, `resources/steps.php` and `resources/sample-doctor.php`, and every page marks these doctors as an example.
+
+When real doctors are there, set `SAMPLE_DOCTORS=false` and start the site again (or run `php artisan doctors:sample`). Then the three are gone, with everything they said.
 
 ## Log in with Google, and mails
 
