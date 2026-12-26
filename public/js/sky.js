@@ -48,7 +48,7 @@
 
   /** The line of the day: 0 is 5 in the morning on the left, 1 is midnight on the right (sky.blade.php). Past its ends the sun is under the water. */
   function put(place, moon) {
-    const sun = document.querySelector('.sky .sun');
+    const sun = document.querySelector('.arc .sun');
     if (!sun) return;
     sun.setAttribute('transform', `translate(${(22 + place * 356).toFixed(1)} ${(92 - Math.sin(place * Math.PI) * 70).toFixed(1)})`);
     sun.style.opacity = clamp(1.12 - Math.max(-place, place - 1) * 9);

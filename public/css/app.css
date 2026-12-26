@@ -600,8 +600,8 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 .sky .ring { width: 84px; padding: 5px; border-radius: 50%; background: var(--panel); box-shadow: 0 6px 22px rgb(10 15 51 / .22); }
 .sky .arc { position: absolute; left: var(--at, 50%); bottom: calc(var(--shore) - 26px); width: min(100% - 24px, 620px); translate: -50%; overflow: visible; }
 .sky .behind { z-index: -1; }
-.js .sun { opacity: 0; } .arc .halo { fill: var(--glow); opacity: .35; } .arc .disc { fill: var(--glow); }
-.arc .crater { fill: #b9c0e6; opacity: 0; } .is-moon .crater, [data-theme="dark"] .sun .crater { opacity: .8; } .is-moon .disc { fill: #f3f5ff; }
+.js .arc .sun { opacity: 0; } .arc .halo { fill: var(--glow); opacity: .35; } .arc .disc { fill: var(--glow); }
+.arc .crater { fill: #b9c0e6; opacity: 0; } .is-moon .crater, [data-theme="dark"] .arc .crater { opacity: .8; } .is-moon .disc { fill: #f3f5ff; }
 .arc .path { fill: none; stroke: var(--on-sky); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 7; opacity: .6; }
 .stop circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; } .stop path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .stop.is-done circle { fill: #137a4b; stroke: #fff; } .stop.is-due circle { fill: var(--sun); stroke: #2e1f00; } .stop.is-late circle { fill: #d23f34; stroke: #fff; }
