@@ -145,6 +145,7 @@ function swapPage(next, { address, saved, message } = {}) {
     const held = now.contains(document.activeElement) && document.activeElement.closest('[id]')?.id;
     seen = fresh.innerHTML;
     now.replaceWith(fresh);
+    window.sky?.rest(+next.documentElement.dataset.minute);           // the sun goes on (js/sky.js)
     open.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
     const spot = moved ? $('h1', fresh) : held && document.getElementById(held);
     if (spot) { spot.tabIndex = -1; spot.focus({ preventScroll: true }); }

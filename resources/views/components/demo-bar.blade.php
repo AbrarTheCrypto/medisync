@@ -1,5 +1,5 @@
 {{-- In the practice room: change the role with one tap --}}
-@if (auth()->user()?->demo_room)
+@if (config('app.demo') && auth()->user()?->demo_room)
     @php $now = strtok(auth()->user()->email, '.'); @endphp
     <div class="demo">
         <span>{{ __('Demo as') }}</span>

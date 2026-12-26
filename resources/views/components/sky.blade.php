@@ -13,7 +13,7 @@
 @endphp
 <section {{ $attributes->class('sky') }}>
     <svg class="arc behind" viewBox="0 0 400 122" aria-hidden="true">
-        <g class="sun" transform="translate({{ $place(now()) }})"><circle class="halo" r="24"/><circle class="disc" r="14"/><path class="crater" d="M-5-4a2.8 2.8 0 1 0 .1 0zM5 2a2.2 2.2 0 1 0 .1 0zM-2 6a1.6 1.6 0 1 0 .1 0z"/></g>
+        <g class="sun" transform="translate(200 22)">{{-- js/sky.js puts it where it belongs --}}<circle class="halo" r="24"/><circle class="disc" r="14"/><path class="crater" d="M-5-4a2.8 2.8 0 1 0 .1 0zM5 2a2.2 2.2 0 1 0 .1 0zM-2 6a1.6 1.6 0 1 0 .1 0z"/></g>
     </svg>
     <x-scene/>
     <svg class="arc" viewBox="0 0 400 122" aria-hidden="true">

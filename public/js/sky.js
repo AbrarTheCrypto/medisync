@@ -58,19 +58,20 @@
   /* The light sky never gets darker than the evening sun, so that the page below still fits to it. */
   const place = minute => clamp((minute - 300) / 1140);
   const look = minute => minute < 300 ? 372 : minute < 480 ? 372 + (minute - 300) * .5 : Math.min(minute, 1008);
-  let now = 720, running = 0;
+  let now = 720, running = 0, busy = false;
 
   const isDark = () => root.dataset.theme === 'dark';
   function rest() { paint(isDark() ? NIGHT : look(now)); put(place(now), isDark()); }
 
   /** Calls draw with 0 to 1 for some milliseconds, and then shows the real time again. */
   function film(length, draw) {
+    busy = true;
     const mine = ++running, begin = performance.now(), soft = part => .5 - Math.cos(part * Math.PI) / 2;
     const between = (part, from, to, a, b) => a + (b - a) * soft(clamp((part - from) / (to - from)));
     const step = time => {
       if (mine !== running) return;
       const part = clamp((time - begin) / length);
-      if (part === 1) return rest();
+      if (part === 1) { busy = false; return rest(); }
       draw((...keys) => between(part, ...keys), part);
       requestAnimationFrame(step);
     };
@@ -102,11 +103,17 @@
     first && !calm.matches ? morningComes() : rest();
   });
 
-  /* Pull the sun on the first page (js/app.js). There the sky really gets dark in the evening. */
-  window.sky = { show(minute) {
-    running++;
-    now = minute;
-    paint(isDark() ? NIGHT : Math.max(minute, SUNRISE));
-    put(place(minute), isDark() || minute >= SUNSET);
-  } };
+  /* For js/app.js */
+  window.sky = {
+    /* The page was filled again by the server, and the time has gone on. */
+    rest(minute) { now = minute || now; if (!busy) rest(); },
+    /* Somebody pulls the sun on the first page. There the sky really gets dark in the evening. */
+    show(minute) {
+      running++;
+      busy = false;
+      now = minute;
+      paint(isDark() ? NIGHT : Math.max(minute, SUNRISE));
+      put(place(minute), isDark() || minute >= SUNSET);
+    },
+  };
 })();
