@@ -1,0 +1,16 @@
+# Never in Git: passwords and keys, uploaded certificates, downloaded packages
+.env
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
+/vendor
+
+# Files of editors, computers and tests
+*.log
+.DS_Store
+Thumbs.db
+.phpunit.result.cache
+/.phpunit.cache
+/.idea
+/.vscode

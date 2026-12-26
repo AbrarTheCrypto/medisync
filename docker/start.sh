@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs each time the container starts: check the settings, make the folders, update the tables, start Apache.
+set -eu
+
+stop() { echo "STOP: $1" >&2; exit 1; }
+
+case "${APP_KEY:-}" in base64:?*) ;; *) stop "APP_KEY is missing. Add it to the environment variables (it starts with base64:)." ;; esac
+case "${APP_URL:-}" in https://?*) ;; *) stop "APP_URL is missing or has no https:// in front. Add it to the environment variables, for example https://health.example.com" ;; esac
+export APP_URL="${APP_URL%/}"
+
+# Without a volume, certificates and logins would be gone after the next update.
+grep -q ' /app/storage ' /proc/self/mountinfo || stop "Nothing is kept. Add persistent storage (a volume) with the path /app/storage."
+mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/logs 2>/dev/null \
+  && [ -w storage/framework/sessions ] || stop "The app may not write to /app/storage. On the server: chown -R 33:33 on that volume."
+mkdir -p "$VIEW_COMPILED_PATH"
+
+php artisan migrate --force
+php artisan optimize
+
+# Laravel's own timetable: reminders every minute, old practice rooms every hour (routes/console.php)
+(while sleep 60; do php artisan schedule:run --quiet || true; done) &
+
+exec apache2-foreground

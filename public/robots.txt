@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /app
+Disallow: /people
+Disallow: /desk
+Disallow: /admin
+Disallow: /account
+Disallow: /invite
+Disallow: /card

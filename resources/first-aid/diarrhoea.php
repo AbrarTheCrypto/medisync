@@ -1,0 +1,75 @@
+<?php
+
+return [
+    'icon' => 'glass-water',
+    'group' => 'home',
+    'call' => false,
+    'timer' => 10,                  // minutes to wait after vomiting before the next sip
+    'bn' => [
+        'title' => 'ডায়রিয়া',
+        'line' => 'শুরু থেকেই খাবার স্যালাইন খাওয়ান। শরীর শুকিয়ে যাওয়াটাই আসল বিপদ।',
+        'words' => 'পাতলা পায়খানা পেট খারাপ কলেরা স্যালাইন ওরস্যালাইন জিংক বমি patla paykhana pet kharap orsaline saline cholera bomi zinc',
+        'signs' => [
+            'দিনে ৩ বার বা তার বেশি পাতলা পায়খানা',
+            'খুব পিপাসা, মুখ আর জিভ শুকনো',
+            'প্রস্রাব কম, রং গাঢ় হলুদ',
+            'চোখ বসে যায়, শিশু খিটখিটে হয়',
+        ],
+        'do' => [
+            'স্যালাইনের পুরো এক প্যাকেট আধা লিটার (৫০০ মিলি) নিরাপদ পানিতে গুলুন।',
+            'প্যাকেটে অন্য মাপ লেখা থাকলে সেই মাপেই পানি নিন।',
+            'প্যাকেট না থাকলে ১ লিটার নিরাপদ পানিতে চিনি আর লবণ গুলে বানান।',
+            'মাপ: সমান করা ৬ চা চামচ চিনি, সমান করা আধা চা চামচ লবণ।',
+            'প্রতিবার পাতলা পায়খানার পর ২ বছরের ছোট শিশুকে ১০ থেকে ২০ চা চামচ দিন।',
+            'এর বড় শিশুকে ১০০ থেকে ২০০ মিলি দিন, বড়রা যতটা পারেন খাবেন।',
+            'বমি হলে ১০ মিনিট থামুন, তারপর চামচে করে ধীরে দিন।',
+            'বুকের দুধ আর রোজকার খাবার চালিয়ে যান।',
+            '৫ বছরের নিচের শিশুকে রোজ ২০ মিলিগ্রাম জিংক দিন, ১০ থেকে ১৪ দিন।',
+            '৬ মাসের ছোট শিশুর জিংক রোজ ১০ মিলিগ্রাম।',
+        ],
+        'dont' => [
+            'পানি কম দেবেন না। স্যালাইনে দুধ, রস বা বাড়তি চিনি মেশাবেন না।',
+            'গোলানো স্যালাইন ১২ ঘণ্টার বেশি রাখবেন না, বাকিটা ফেলে দিন।',
+            'কোমল পানীয় বা প্যাকেটের জুস দেবেন না, পায়খানা বাড়ে।',
+            '১২ বছরের নিচে পায়খানা বন্ধ করার ওষুধ দেবেন না।',
+            'ডাক্তার না বললে অ্যান্টিবায়োটিক দেবেন না।',
+        ],
+        'hospital' => 'এখনই হাসপাতালে নিন, যদি থাকে: চাল ধোয়া পানির মতো অনেক পায়খানা, পায়খানায় রক্ত, চোখ বসে যাওয়া, খেতে না পারা, যা খায় সব বমি, খুব নেতিয়ে পড়া বা জ্ঞান না থাকা, প্রস্রাব প্রায় বন্ধ। জ্বর থাকলে বা ৩ দিনে ভালো না হলেও ডাক্তার দেখান।',
+    ],
+    'en' => [
+        'title' => 'Diarrhoea',
+        'line' => 'Give ORS from the start. The real danger is that the body dries out.',
+        'words' => 'loose motion watery stool cholera ors oral saline vomiting dehydration zinc',
+        'signs' => [
+            'Loose stool 3 times a day or more',
+            'Very thirsty, dry mouth and tongue',
+            'Little urine, dark yellow',
+            'Sunken eyes, a child is cranky',
+        ],
+        'do' => [
+            'Stir one full packet of ORS into half a litre (500 ml) of safe water.',
+            'If the packet names another amount of water, use that amount.',
+            'No packet? Stir sugar and salt into 1 litre of safe water.',
+            'The amounts: 6 level teaspoons of sugar and half a level teaspoon of salt.',
+            'After every loose stool give a child under 2 years 10 to 20 teaspoons.',
+            'Give an older child 100 to 200 ml. Adults drink as much as they can.',
+            'After vomiting wait 10 minutes, then go on slowly with a spoon.',
+            'Go on with breast milk and normal food.',
+            'Give a child under 5 years 20 mg of zinc a day for 10 to 14 days.',
+            'For a baby under 6 months it is 10 mg of zinc a day.',
+        ],
+        'dont' => [
+            'Do not use less water. Mix no milk, juice or extra sugar into the ORS.',
+            'Do not keep mixed ORS longer than 12 hours, throw the rest away.',
+            'Give no soft drink or packet juice, they make the diarrhoea worse.',
+            'Give no medicine that stops diarrhoea to a child under 12.',
+            'Give no antibiotic unless a doctor says so.',
+        ],
+        'hospital' => 'Go to hospital now if there is: a lot of stool like rice water, blood in the stool, sunken eyes, can not drink, vomits everything, very limp or not awake, almost no urine. With fever, or when it is not better after 3 days, see a doctor too.',
+    ],
+    'sources' => [
+        'UNICEF: How to make ORS at home' => 'https://www.unicef.org/parenting/emergencies/heat-wave-safety-tips',
+        'WHO and UNICEF: Treating diarrhoea with ORS and zinc' => 'https://data.unicef.org/wp-content/uploads/2021/07/WHO-UNICEF_JOint-Statement_clinical-management-of-acurte-diarrhoea.pdf',
+        'Bangladesh National Formulary: one packet in 500 ml' => 'https://cdn.who.int/media/docs/default-source/essential-medicines/national-essential-medicines-lists-(neml)/searo_neml/bangladesh_formulary_2019.pdf?sfvrsn=b9cc04b1_1',
+    ],
+];

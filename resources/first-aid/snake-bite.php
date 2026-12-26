@@ -1,0 +1,70 @@
+<?php
+
+return [
+    'icon' => 'worm',
+    'group' => 'now',
+    'call' => true,
+    'bn' => [
+        'title' => 'সাপের কামড়',
+        'line' => 'ওঝার কাছে নয়, অ্যান্টিভেনম ইনজেকশন আছে এমন হাসপাতালে এখনই রওনা দিন।',
+        'words' => 'সাপে কাটা সাপে কাটলে সাপে কেটেছে সাপে কামড়ালে সাপে কামড়েছে সর্পদংশন বিষধর বিষাক্ত গোখরা কেউটে কালাচ রাসেলস ভাইপার চন্দ্রবোড়া ওঝা অ্যান্টিভেনম shap kamor sap kamor shape kata sape kata sape katle sape kamrale sape kamor dise saper bish ojha snake bite',
+        'signs' => [
+            'কামড়ের জায়গায় ব্যথা হয়, ফুলে যায় বা রক্ত থামে না',
+            'চোখের পাতা নেমে আসে, চোখে ঝাপসা দেখে',
+            'গিলতে বা শ্বাস নিতে কষ্ট হয়',
+            'বমি হয়, মাড়ি থেকে রক্ত পড়ে বা প্রস্রাব কালচে হয়',
+            'রাতে ঘুমের মধ্যে কামড়ালে দাগ, ব্যথা বা ফোলা নাও থাকতে পারে',
+        ],
+        'do' => [
+            'এখনই ৯৯৯ এ কল করুন। কাছের কোন হাসপাতালে অ্যান্টিভেনম আছে, জিজ্ঞেস করুন।',
+            'রোগীকে বাঁ কাতে শুইয়ে শান্ত রাখুন, একদম হাঁটতে দেবেন না।',
+            'আংটি, চুড়ি, ঘড়ি আর আঁটসাঁট কাপড় খুলে ফেলুন। জায়গাটা ফুলে যেতে পারে।',
+            'কামড়ানো হাত বা পা নাড়াবেন না। পাশে কাঠি রেখে কাপড় দিয়ে আলতো করে জড়িয়ে দিন।',
+            'কখন কামড়েছে, ঘড়ি দেখে সময়টা লিখে রাখুন।',
+            'উপজেলা, জেলা সদর বা মেডিকেল কলেজ হাসপাতালে নিন। সরকার সেখানেই অ্যান্টিভেনম দেয়।',
+            'শ্বাস বন্ধ হয়ে গেলে সিপিআর শুরু করুন।',
+        ],
+        'dont' => [
+            'শক্ত করে বাঁধবেন না। আগে থেকে বাঁধা থাকলে হাসপাতালে ডাক্তার খুলবেন।',
+            'কামড়ের জায়গা কাটবেন না, চুষবেন না, ঘষবেন না, কিছু লাগাবেন না।',
+            'ওঝা বা কবিরাজের কাছে নেবেন না। তাতে শুধু সময় নষ্ট হয়।',
+            'সাপ খুঁজতে, ধরতে বা মারতে যাবেন না। আবার কামড়াতে পারে।',
+            'খাবার, পানি বা ব্যথার বড়ি খাওয়াবেন না।',
+        ],
+        'hospital' => 'কামড়ের দাগ বা ব্যথা না থাকলেও হাসপাতালে যান আর ২৪ ঘণ্টা থাকুন। বিষের লক্ষণ পরে দেখা দিতে পারে।',
+    ],
+    'en' => [
+        'title' => 'Snake bite',
+        'line' => 'Do not go to a healer, leave now for a hospital that has antivenom injections.',
+        'words' => 'snakebite bitten by snake venom cobra krait viper russells viper antivenom antivenin',
+        'signs' => [
+            'Pain, swelling or bleeding at the bite that does not stop',
+            'Eyelids droop, sight is blurred',
+            'Trouble swallowing or breathing',
+            'Vomiting, bleeding gums or dark urine',
+            'After a bite at night in bed there may be no mark, pain or swelling',
+        ],
+        'do' => [
+            'Call 999 now. Ask which hospital near you has antivenom.',
+            'Lay the person on the left side, keep them calm and do not let them walk.',
+            'Take off rings, bangles, watch and tight clothes. The place may swell.',
+            'Keep the bitten arm or leg still. Put a stick beside it and wrap it loosely with cloth.',
+            'Look at the clock and write down when the bite happened.',
+            'Go to an upazila, district or medical college hospital. That is where the government sends antivenom.',
+            'If breathing stops, start CPR.',
+        ],
+        'dont' => [
+            'Do not tie it tightly. If it is already tied, a doctor opens it in hospital.',
+            'Do not cut, suck or rub the bite, and put nothing on it.',
+            'Do not go to an ojha or kobiraj. That only loses time.',
+            'Do not look for, catch or kill the snake. It can bite again.',
+            'Give no food, water or pain tablets.',
+        ],
+        'hospital' => 'Go to hospital even without a bite mark or pain and stay for 24 hours. Signs of venom can come later.',
+    ],
+    'sources' => [
+        'WHO South-East Asia: snakebite guideline' => 'https://cdn.who.int/media/docs/default-source/searo/india/health-topic-pdf/who-guidance-on-management-of-snakebites.pdf',
+        'WHO: snakebite treatment' => 'https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/treatment',
+        'DGHS Bangladesh: Basic Life Support manual 2023' => 'https://dghs.portal.gov.bd/sites/default/files/files/dghs.portal.gov.bd/page/cf082bc6_0e14_49df_b72d_906254a8d21d/2023-10-09-04-33-38ee8ed1e31b98eb4e9fe148b1ac9200.pdf',
+    ],
+];

@@ -1,0 +1,78 @@
+# MediSync on the server: the app, its database and a copy of the database every night.
+# The secrets (names with SERVICE_) are made on the server and are in no file.
+# No port is open to the outside: a proxy does https and brings the visitors to port 8080 of "app".
+# The limits (memory, processor, number of processes) protect the other projects on the same server.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    volumes: ["storage:/app/storage"]
+    # The proxy hands a request over when it is complete. So visitors with a very slow line can not keep all places busy.
+    labels: ["traefik.http.middlewares.medisync-whole.buffering.maxRequestBodyBytes=10485760"]
+    environment:
+      APP_KEY: base64:${SERVICE_REALBASE64_APPKEY}
+      APP_URL: ${APP_URL:-https://medisync.uniquelabz.com}
+      DB_URL: mysql://app:${SERVICE_PASSWORD_DB}@db:3306/app
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_SCHEME: ${MAIL_SCHEME:-smtps}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 200
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: { options: { max-size: 10m, max-file: "3" } }
+
+  db:
+    image: mariadb:12.3
+    restart: unless-stopped
+    volumes: ["database:/var/lib/mysql"]
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${SERVICE_PASSWORD_DB}
+      MARIADB_ROOT_PASSWORD_HASH: "*0000000000000000000000000000000000000000"      # nobody can log in as root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 200
+    security_opt: ["no-new-privileges:true"]
+
+  # One file for each day in the volume "backups", the last 14 days stay. When a copy fails, nothing old is touched.
+  backup:
+    image: mariadb:12.3
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    volumes: ["backups:/backups"]
+    environment:
+      MYSQL_PWD: ${SERVICE_PASSWORD_DB}
+    command: >-
+      sh -c "while true; do
+      mariadb-dump -h db -u app --single-transaction app > /backups/new.sql
+      && gzip -f /backups/new.sql
+      && mv /backups/new.sql.gz /backups/`date +%F`.sql.gz
+      && find /backups -name '*.sql.gz' -mtime +14 -delete;
+      sleep 86400; done"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 50
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  storage:                # certificates of the doctors, logins, the key for reminders
+  database:
+  backups:

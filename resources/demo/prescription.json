@@ -1,0 +1,92 @@
+[
+    {
+        "name": "Ace XR 665 mg",
+        "shape": "round",
+        "dose": {
+            "morning": 1,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "after",
+            "days": 7
+        },
+        "sure": true
+    },
+    {
+        "name": "Antazol 0.1%",
+        "shape": null,
+        "dose": null,
+        "sure": false
+    },
+    {
+        "name": "Fexofast 120 mg",
+        "shape": "round",
+        "dose": {
+            "morning": 0,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "after",
+            "days": 10
+        },
+        "sure": true
+    },
+    {
+        "name": "Esoprex 20 mg",
+        "shape": "capsule",
+        "dose": {
+            "morning": 1,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "before",
+            "days": 30
+        },
+        "sure": true
+    },
+    {
+        "name": "Montilab 10 mg",
+        "shape": "round",
+        "dose": {
+            "morning": 0,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "after",
+            "days": 30
+        },
+        "sure": false
+    },
+    {
+        "name": "Renovit",
+        "shape": "round",
+        "dose": {
+            "morning": 1,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "after",
+            "days": 60
+        },
+        "sure": false
+    },
+    {
+        "name": "Linatab M 2.5/500",
+        "shape": "round",
+        "dose": {
+            "morning": 1,
+            "noon": 0,
+            "evening": 0,
+            "night": 1,
+            "every": 1,
+            "food": "after",
+            "days": null
+        },
+        "sure": true
+    }
+]

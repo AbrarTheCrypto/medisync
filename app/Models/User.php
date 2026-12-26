@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use Notifiable;
+
+    protected $fillable = ['name', 'email', 'password', 'easy'];        // role is never filled from a form
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return ['password' => 'hashed', 'easy' => 'boolean', 'blocked_at' => 'datetime', 'seen_on' => 'date'];
+    }
+
+    /** Arif@Example.com and arif@example.com are the same person. */
+    public function setEmailAttribute(string $email): void
+    {
+        $this->attributes['email'] = mb_strtolower($email);
+    }
+
+    public function doctor()
+    {
+        return $this->hasOne(Doctor::class);
+    }
+
+    /** Phones that want reminders */
+    public function devices()
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /** The accounts of families and doctors that this admin may see and block. Never another admin, and in a demo room only its own people. */
+    public static function visibleTo(User $admin): Builder
+    {
+        return self::where('demo_room', $admin->demo_room)->where('role', '!=', 'admin');
+    }
+
+    /** a***@example.com: enough to recognise an address, too little to write to it. */
+    public function maskedEmail(): string
+    {
+        return preg_replace('/^(.).*@/u', '$1***@', $this->email);
+    }
+
+    /** Everyone this user may see: their own profile, profiles they created, and profiles shared with them. */
+    public function people(): Builder
+    {
+        return Person::with('accesses')
+            ->where(fn ($q) => $q
+                ->where('owner_id', $this->id)
+                ->orWhere(fn ($q) => $q->whereNull('owner_id')->where('created_by', $this->id))
+                ->orWhereIn('id', Access::where('user_id', $this->id)->pluck('person_id')))
+            ->orderBy('is_sample')->orderBy('id');           // the own family first, then the example
+    }
+
+    /** The same list for the menu and for the Today page, asked only once. */
+    public function family(): Collection
+    {
+        return once(fn () => $this->people()->get());
+    }
+
+    /** The first page after login. */
+    public function homeUrl(): string
+    {
+        return route(match ($this->role) {
+            'doctor' => 'desk',
+            'admin' => 'admin',
+            default => 'app',
+        });
+    }
+}

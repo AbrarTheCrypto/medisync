@@ -1,0 +1,70 @@
+<?php
+
+return [
+    'icon' => 'footprints',
+    'group' => 'daily',
+    'call' => false,
+    'bn' => [
+        'title' => 'ডায়াবেটিসের যত্ন',
+        'line' => 'সময়মতো খাবার আর ওষুধ, রোজ হাঁটা আর পায়ের যত্ন।',
+        'words' => 'সুগার কমে গেছে বেড়ে গেছে সুগার বেশি ডায়বেটিস বহুমূত্র চিনি ইনসুলিন পায়ের ঘা diabetes sugar kome gese bere gese komano insulin payer jotno paye gha',
+        'signs' => [
+            'সুগার বেশি: খুব পিপাসা, বারবার প্রস্রাব, চোখে ঝাপসা, ক্লান্তি',
+            'সুগার কম: কাঁপুনি, ঘাম, হঠাৎ খিদে, বুক ধড়ফড়, মাথা ঘোরা',
+            'পায়ে ঝিনঝিন, অনুভূতি কম, ঘা শুকায় না',
+        ],
+        'do' => [
+            'সময়মতো খান, কোনো বেলা বাদ দেবেন না।',
+            'প্লেটের অর্ধেক সবজি, সিকি ভাগ ভাত বা রুটি, বাকিটা মাছ, ডিম বা ডাল।',
+            'সপ্তাহে ৫ দিন ৩০ মিনিট করে হাঁটুন।',
+            'ওষুধ বা ইনসুলিন রোজ ঠিক সময়ে নিন।',
+            'বাইরে গেলে সাথে চিনি বা গ্লুকোজ রাখুন।',
+            'রোজ রাতে পা দেখুন: কাটা, ফোসকা, লাল বা ফোলা আছে কি না।',
+            'কুসুম গরম পানিতে পা ধুয়ে মুছুন, আঙুলের ফাঁকও শুকনো রাখুন।',
+            'রমজানে রোজা রাখতে চাইলে ৬ থেকে ৮ সপ্তাহ আগে ডাক্তারের সাথে কথা বলুন।',
+            'বছরে অন্তত ২ বার গড় সুগার (HbA1c) আর একবার চোখ, কিডনি, পা পরীক্ষা করান।',
+        ],
+        'dont' => [
+            'খালি পায়ে হাঁটবেন না, ঘরেও না।',
+            'পায়ে গরম সেঁক দেবেন না, কড়া বা ফোসকা নিজে কাটবেন না।',
+            'কোমল পানীয়, প্যাকেটের জুস বা মিষ্টি চা খাবেন না।',
+            'ওষুধ বাদ দিয়ে করলার রস, মেথি বা ভেষজ খাবেন না।',
+            'ইনসুলিন বরফে জমাবেন না, রোদে রাখবেন না।',
+        ],
+        'hospital' => 'পায়ের কাটা বা ঘা কয়েক দিনে না সারলে, কিংবা পা লাল, গরম বা ফোলা হলে আজই ডাক্তার দেখান। চামড়া কালো হলে বা দুর্গন্ধ হলে এখনই হাসপাতালে যান।',
+    ],
+    'en' => [
+        'title' => 'Diabetes care',
+        'line' => 'Meals and medicine on time, daily walks and care for the feet.',
+        'words' => 'diabetes blood sugar insulin feet foot care wound hba1c diet',
+        'signs' => [
+            'High sugar: very thirsty, much urine, blurred sight, tired',
+            'Low sugar: shaking, sweating, sudden hunger, fast heartbeat, dizzy',
+            'Tingling feet, less feeling, wounds that do not heal',
+        ],
+        'do' => [
+            'Eat on time and skip no meal.',
+            'Half the plate vegetables, a quarter rice or bread, the rest fish, egg or lentils.',
+            'Walk 30 minutes on 5 days of the week.',
+            'Take tablets or insulin at the right time every day.',
+            'Carry sugar or glucose when you go out.',
+            'Look at your feet every night: any cut, blister, redness or swelling?',
+            'Wash the feet in lukewarm water and dry them, also between the toes.',
+            'If you want to fast in Ramadan, talk to the doctor 6 to 8 weeks before.',
+            'Test the average sugar (HbA1c) at least twice a year, and eyes, kidneys and feet once.',
+        ],
+        'dont' => [
+            'Do not walk barefoot, not even at home.',
+            'Put no hot bag on the feet and do not cut corns or blisters yourself.',
+            'Drink no soft drinks, packet juice or sweet tea.',
+            'Do not take bitter gourd juice, fenugreek or herbs instead of the medicine.',
+            'Do not freeze insulin and do not leave it in the sun.',
+        ],
+        'hospital' => 'See a doctor today if a cut or wound on the foot does not heal in a few days, or if the foot is red, warm or swollen. Go to hospital now if the skin turns black or smells bad.',
+    ],
+    'sources' => [
+        'DGHS: National diabetes guideline 2023' => 'https://tac-cpa-antcpa-app-liv.azurewebsites.net/media/1623/national-guideline-on-diabetes-mellitus.pdf',
+        'CDC: Diabetes and your feet' => 'https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-feet.html',
+        'CDC: Diabetes meal planning' => 'https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html',
+    ],
+];

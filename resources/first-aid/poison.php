@@ -1,0 +1,70 @@
+<?php
+
+return [
+    'icon' => 'skull',
+    'group' => 'now',
+    'call' => true,
+    'bn' => [
+        'title' => 'ভুলে বিষ খাওয়া বা গ্যাস লিক',
+        'line' => 'বমি করাবেন না, প্যাকেট বা বোতলটা সঙ্গে নিয়ে এখনই হাসপাতালে যান।',
+        'words' => 'বিষ খেয়েছে বিষ খেলে বিষ খাওয়া কেরোসিন ক্লিনার ভুল ওষুধ বাচ্চা ওষুধ খেয়েছে গ্যাস লিক হলে গ্যাসের গন্ধ সিলিন্ডার জেনারেটর ধোঁয়া bish khele bish kheyeche kerosin kerosene vul oshudh bhul osudh baccha oshudh kheyeche gas leak gaser gondho generator poison',
+        'signs' => [
+            'বাচ্চার পাশে খোলা বোতল বা ওষুধের খালি পাতা পড়ে আছে',
+            'মুখে বা ঠোঁটে জ্বালা, লাল বা পোড়া দাগ',
+            'বমি, পেটব্যথা, কাশি বা শ্বাসকষ্ট',
+            'ঝিমিয়ে পড়ে, খিঁচুনি হয় বা অজ্ঞান হয়',
+            'জেনারেটর, চুলা বা গাড়ির ধোঁয়ার কাছে মাথাব্যথা, মাথা ঘোরা',
+        ],
+        'do' => [
+            'বোতল বা ওষুধ হাত থেকে সরিয়ে নিন। মুখে কিছু থাকলে থু করে ফেলতে বলুন।',
+            'এখনই ৯৯৯ এ কল করুন বা সোজা হাসপাতালে নিন।',
+            'কী মুখে দিয়েছে আর কখন, তা লিখে রাখুন।',
+            'প্যাকেট, বোতল বা ওষুধের পাতা সঙ্গে নিয়ে যান।',
+            'গায়ে বা কাপড়ে লাগলে কাপড় খুলে অনেক পানি দিয়ে ধুয়ে দিন।',
+            'গ্যাস বা জেনারেটরের ধোঁয়া হলে দরজা-জানালা খুলে সবাই বাইরে খোলা বাতাসে যান।',
+            'অজ্ঞান হলে বাঁ কাতে শুইয়ে দিন, শ্বাস চলছে কি না দেখুন।',
+        ],
+        'dont' => [
+            'বমি করাবেন না, লবণ-পানি খাইয়েও না। শ্বাস আটকে যেতে পারে।',
+            'ডাক্তার না বললে পানি, দুধ বা অন্য কিছু খাওয়াবেন না।',
+            'গ্যাসের ঘরে সুইচ টিপবেন না, আগুন জ্বালাবেন না, বাইরে থেকে ঢুকবেন না।',
+            'মুখে বিষ লেগে থাকলে মুখে মুখ দিয়ে শ্বাস দেবেন না, শুধু বুকে চাপ দিন।',
+            'কেরোসিন পানির বোতলে রাখবেন না, জেনারেটর ঘরের ভেতরে চালাবেন না।',
+        ],
+        'hospital' => 'বাচ্চাকে ভালো দেখালেও হাসপাতালে নিন। ঘড়ি বা খেলনার ছোট গোল ব্যাটারি গিলেছে মনে হলেও এখনই যান।',
+    ],
+    'en' => [
+        'title' => 'Accidental poison or gas leak',
+        'line' => 'Do not cause vomiting, take the packet or bottle along and go to hospital now.',
+        'words' => 'swallowed poisoning kerosene cleaner wrong medicine child tablets gas leak smell of gas cylinder generator fumes carbon monoxide button battery',
+        'signs' => [
+            'An open bottle or empty medicine strip lies near the child',
+            'Burning, redness or burnt marks on the mouth or lips',
+            'Vomiting, belly pain, cough or trouble breathing',
+            'Drowsy, has a fit or passes out',
+            'Headache and dizziness near fumes from a generator, stove or car',
+        ],
+        'do' => [
+            'Take the bottle or medicine away. Have them spit out what is in the mouth.',
+            'Call 999 now or go straight to hospital.',
+            'Write down what went into the mouth and when.',
+            'Take the packet, bottle or medicine strip along.',
+            'If it is on skin or clothes, take the clothes off and wash with plenty of water.',
+            'With gas or generator fumes, open doors and windows and get everybody out into fresh air.',
+            'If unconscious, lay the person on the left side and check for breathing.',
+        ],
+        'dont' => [
+            'Do not cause vomiting, not with salt water either. It can block the breathing.',
+            'Give no water, milk or anything else unless a doctor says so.',
+            'In a room with gas touch no switch, light no fire, and do not go in from outside.',
+            'If poison is on the mouth, give no mouth to mouth breaths, only push on the chest.',
+            'Do not keep kerosene in a water bottle or run a generator indoors.',
+        ],
+        'hospital' => 'Take the child to hospital even if they look well. Go at once too if a small round battery from a watch or toy may have been swallowed.',
+    ],
+    'sources' => [
+        'NHS' => 'https://www.nhs.uk/conditions/poisoning/',
+        'International Red Cross and Red Crescent 2025' => 'https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid,%20Resuscitation%20and%20Education%20Guidelines%202025.pdf',
+        'CDC: gas leaks and generators' => 'https://www.cdc.gov/floods/safety/reentering-your-flooded-home-safety.html',
+    ],
+];

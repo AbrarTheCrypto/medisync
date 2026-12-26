@@ -1,0 +1,60 @@
+<?php
+
+return [
+    'icon' => 'briefcase-medical',
+    'group' => 'daily',
+    'call' => false,
+    'bn' => [
+        'title' => 'ফার্স্ট এইড বক্স',
+        'line' => 'সব এক বাক্সে রাখলে দরকারের সময় খুঁজতে হয় না।',
+        'words' => 'প্রাথমিক চিকিৎসা ওষুধের বাক্স ঘরে কী রাখব ব্যান্ডেজ থার্মোমিটার first aid box oshudher baksho bandage ghore ki rakhbo',
+        'signs' => [],
+        'do' => [
+            'ব্যান্ডেজ, জীবাণুমুক্ত গজ, প্লাস্টার, টেপ, কাঁচি আর হাতের গ্লাভস।',
+            'সাবান আর ছোট কাটাছেঁড়ার জন্য জীবাণুনাশক ক্রিম।',
+            'ডিজিটাল থার্মোমিটার।',
+            'খাবার স্যালাইন, অন্তত ২ প্যাকেট।',
+            'প্যারাসিটামল, প্যাকেট আর ভেতরের কাগজসহ।',
+            'প্রেশারের রোগী থাকলে বাহুতে বাঁধার ডিজিটাল মেশিন।',
+            'ডায়াবেটিসের রোগী থাকলে সুগার মাপার মেশিন, স্ট্রিপ আর চিনি বা গ্লুকোজ।',
+            'কাগজে লেখা সবার রক্তের গ্রুপ, রোজকার ওষুধ, অ্যালার্জি, ডাক্তারের নম্বর, ৯৯৯ আর ১৬২৬৩।',
+            'বাক্সটা শুকনো ঠান্ডা জায়গায় রাখুন, শিশু যেন না দেখে, নাগালও না পায়।',
+            'কয়েক মাস পরপর মেয়াদ দেখুন, পুরোনো জিনিস বদলান।',
+        ],
+        'dont' => [
+            'বেঁচে যাওয়া অ্যান্টিবায়োটিক রাখবেন না, অন্যকেও দেবেন না।',
+            'মেয়াদ শেষ বা নাম না জানা ওষুধ রাখবেন না।',
+            '১৬ বছরের নিচে কাউকে অ্যাসপিরিন দেবেন না।',
+            'পারদের কাচের থার্মোমিটার রাখবেন না। ভাঙলে পারদের ভাপ ক্ষতি করে।',
+        ],
+    ],
+    'en' => [
+        'title' => 'First aid box',
+        'line' => 'With everything in one box nobody has to search when it is needed.',
+        'words' => 'first aid kit medicine box what to keep at home bandage thermometer',
+        'signs' => [],
+        'do' => [
+            'Bandages, sterile gauze, plasters, tape, scissors and gloves.',
+            'Soap and an antiseptic cream for small cuts.',
+            'A digital thermometer.',
+            'ORS, at least 2 packets.',
+            'Paracetamol, with the packet and the leaflet inside.',
+            'For somebody with high pressure: a digital machine with a cuff for the upper arm.',
+            'For somebody with diabetes: a sugar meter, strips, and sugar or glucose.',
+            'A paper with blood groups, daily medicines, allergies, the number of the doctor, 999 and 16263.',
+            'Keep the box cool and dry, where children can not see or reach it.',
+            'Check the dates every few months and replace what is old.',
+        ],
+        'dont' => [
+            'Keep no leftover antibiotics and give them to nobody else.',
+            'Keep no medicine that is out of date or has no name on it.',
+            'Give no aspirin to anyone under 16.',
+            'Keep no glass thermometer with mercury. If it breaks, the vapour is harmful.',
+        ],
+    ],
+    'sources' => [
+        'WHO: Community first aid guide' => 'https://cdn.who.int/media/docs/default-source/integrated-health-services-(ihs)/csy/cfar-pocketguide.pdf',
+        'NHS Hertfordshire and West Essex: Medicine cabinet and first aid kit' => 'https://www.hwehealthiertogether.nhs.uk/parentscarers/keeping-your-child-safe-and-healthy/what-keep-your-medicine-cabinet',
+        'WHO: What to know about antibiotics' => 'https://www.who.int/docs/librariesprovider2/default-document-library/what-you-need-to-know-about-antibiotic-resistance-eng-(1).pdf',
+    ],
+];

@@ -1,0 +1,18 @@
+# These never go into the image: secrets, private data, test tools and things that are made again.
+.git
+.github
+.env*
+**/.DS_Store
+**/*.sqlite*
+**/*.log
+**/*.sql*
+**/*.zip
+node_modules
+vendor
+storage
+bootstrap/cache/*.php
+tests
+*phpunit*
+docs
+Dockerfile
+compose*.yml
