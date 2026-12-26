@@ -11,10 +11,11 @@
         'medicines' => ['pill', __('Medicines'), route('medicines', $current)],
         'first-aid' => ['cross', __('First aid'), route('first-aid')],
         'doctor' => ['stethoscope', __('Ask a doctor'), route('checkups', $current)],
+        'blood' => ['droplet', __('Blood bank'), route('blood')],
         'alarms' => ['alarm-clock', __('Alarms'), route('alarms', $current)],
         'report' => ['file-text', __('Report for a doctor'), route('report', $current)],
         'family' => ['shield-check', __('Family and permission'), route('family', $current)],
-    ] : ['first-aid' => ['cross', __('First aid'), route('first-aid')]];
+    ] : ['first-aid' => ['cross', __('First aid'), route('first-aid')], 'blood' => ['droplet', __('Blood bank'), route('blood')]];
 @endphp
 <x-html :title="$title" class="{{ $easy ? 'easy' : 'with-side' }} {{ $focus ? 'focus' : '' }}">
     <x-demo-bar/>

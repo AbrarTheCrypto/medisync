@@ -56,6 +56,7 @@
             </div>
 
             <div class="stack">
+                <a class="note" href="{{ route('blood', ['need' => $person->blood_group ?? 1]) }}"><x-icon name="droplet"/><span><b>{{ $person->blood_group ? __('Blood group :group, blood is needed', ['group' => $person->blood_group]) : __('Blood is needed') }}</b><br>{{ __('Ask the donors in your district') }}</span></a>
                 <section class="panel" aria-labelledby="h-card">
                     <h2 id="h-card">{{ __('Emergency card') }}</h2>
                     <p class="soft">{{ __('A code for the wallet. A stranger who scans it sees only what helps: blood group, allergies, medicines and family numbers.') }}</p>

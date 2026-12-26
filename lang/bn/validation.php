@@ -11,6 +11,7 @@ $noon = 'দুপুরের সময় দুপুর ১২:০০ থে
 $evening = 'সন্ধ্যার সময় বিকাল ৪:০০ থেকে সন্ধ্যা ৭:৫৯ এর মধ্যে দিন।';
 $night = 'রাতের সময় রাত ৮:০০ থেকে রাত ১১:৫৯ এর মধ্যে দিন।';
 $photo = 'JPG বা PNG ছবি দিন।';
+$month = 'আজ থেকে ৩০ দিনের মধ্যে একটা তারিখ দিন।';
 $year = 'জন্মসাল চার সংখ্যায় লিখুন, যেমন ১৯৬৬।';
 
 return [
@@ -80,6 +81,8 @@ return [
         'name_again' => ['required' => 'নামটা লিখুন।'],
         'relation' => ['required' => 'পরিবারে তিনি কে, একটা বেছে নিন।'],
         'birth_year' => ['integer' => $year, 'between' => $year],
+        'needed_on' => ['after_or_equal' => $month, 'before_or_equal' => $month],
+        'last_given_on' => ['before_or_equal' => 'আজ বা তার আগের একটা তারিখ দিন।'],
         'phone' => ['regex' => 'ফোন নম্বরে শুধু সংখ্যা দিন, যেমন ০১XXXXXXXXX।'],
 
         'every' => ['required' => 'কত দিন পর পর, একটা বেছে নিন।'],
@@ -163,6 +166,9 @@ return [
         'certificate' => 'সার্টিফিকেটের ছবি',
         'admin_note' => 'কারণ',
         'phone' => 'ফোন নম্বর',
+        'bags' => 'কয় ব্যাগ',
+        'needed_on' => 'তারিখ',
+        'last_given_on' => 'তারিখ',
         'level' => 'অনুমতি',
     ],
 ];

@@ -24,6 +24,7 @@ It opens in Bangla, can be switched to English, and has its own layout for phone
 | Family | Links that work once give a helper permission to see or to manage. The owner can take it back at any time, and every change is written down. |
 | Easy screen | For parents: big letters, few words, one button for each time of day. Everyone can also choose the size of the letters, the sound and the colours. |
 | Admin | Four pages: decisions, doctors, accounts, and how the site is doing. No page with health records. |
+| Blood bank | A family asks for blood, and the donors of the same district whose group fits see it at once. Both phone numbers stay hidden until a donor taps I can give. |
 | Report and emergency card | 30 days on two pages to print, and a card with a QR code that shows blood group, allergies and phone numbers. |
 
 A new account starts with an invented father and mother full of data, so every page shows how it works. One tap removes them.
@@ -85,7 +86,7 @@ Arif writes the pressure 186/124 of his father:
 
 The readings are also a small JSON API. The same address gives a page to a browser, and JSON to a program that sends `Accept: application/json`: `GET` and `POST /people/{person}/readings`, `GET`, `PUT` and `DELETE /people/{person}/readings/{reading}`. The program needs the cookie of a login, and for writing the CSRF token in the header `X-CSRF-TOKEN`. `removeRow` in `public/js/app.js` is an example.
 
-## The 15 tables
+## The 18 tables
 
 | Table | One row is |
 |---|---|
@@ -104,6 +105,9 @@ The readings are also a small JSON API. The same address gives a page to a brows
 | `activities` | one line in the history of a profile |
 | `devices` | a phone that wants reminders |
 | `decisions` | what an admin decided, about whom and why |
+| `donors` | the donor card of an account: blood group, district, phone, last time |
+| `blood_requests` | somebody needs blood: group, bags, hospital, day |
+| `blood_answers` | a donor said yes to a request, only then both see a phone number |
 
 ## The rules
 
@@ -125,6 +129,7 @@ All rules and their main sources are also on the page `/rules`.
 | No scripts from other sites, no inline scripts, no frames, private pages are never kept in the browser | `Middleware/SecureHeaders.php` |
 | Invite links work once and for 24 hours, and only a fingerprint is stored | `InviteController.php` |
 | Every photo is drawn again as a new picture. Certificates are kept outside `public`, prescriptions are not kept at all | `Photo.php`, `Certificate.php`, `PrescriptionController.php` |
+| The blood bank shows a phone number only while a donor says yes to an open request | `BloodController.php`, `BloodBank.php` |
 | Reminders carry no health data, and only the four known push services are called | `Push.php` |
 | An admin has no page with health records | `AdminController.php` |
 

@@ -1,5 +1,5 @@
 {{--
-  The day as a ring, the same one as in the logo. Clockwise from the top: morning, noon, evening, night.
+  The day as a ring. Clockwise from the top: morning, noon, evening, night.
   done = taken, wait = still to come, missed = not taken, none = nothing to take.
   The heart in the middle has its colour when the blood pressure was measured. With "count" the taken doses stand there.
 --}}

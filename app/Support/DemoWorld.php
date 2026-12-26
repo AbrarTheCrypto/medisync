@@ -121,7 +121,27 @@ class DemoWorld
             [7, 'unblocked', __('Abdul Jalil'), null],
         ]);
 
+        $this->blood($arif);
+
         return $this->room;
+    }
+
+    /** Arif can give B+ and looks for O+ for his mother: one of two donors said yes. Another family needs his group. */
+    private function blood(User $arif): void
+    {
+        $card = fn (User $user, string $group, string $phone, int $daysAgo) => $user->donor()->create([
+            'blood_group' => $group, 'district' => 'Dhaka', 'phone' => $phone, 'last_given_on' => today()->subDays($daysAgo),
+        ]);
+        $need = fn (User $user, string $group, int $bags, string $hospital, int $days, string $phone, string $note) => $user->bloodRequests()->create([
+            'blood_group' => $group, 'bags' => $bags, 'hospital' => $hospital, 'district' => 'Dhaka', 'needed_on' => today()->addDays($days), 'phone' => $phone, 'note' => $note,
+        ]);
+
+        $card($arif, 'B+', '01000000001', 160);
+        $rakib = $card($this->user('donor1', __('Rakib Hasan')), 'O+', '01000000003', 200);
+        $card($this->user('donor2', __('Sumaiya Akter')), 'O-', '01000000004', 130);
+
+        $need($arif, 'O+', 1, __('Shapla Hospital (demo)'), 3, '01000000001', __('For my mother, an operation in the morning'))->answers()->create(['donor_id' => $rakib->id]);
+        $need(self::account($this->room, 'patient3'), 'B+', 2, __('Doyel Hospital (demo)'), 1, '01000000005', __('For my husband, he lost a lot of blood'));
     }
 
     /** Joined and last seen: days ago. Only the admin joins right now, because his age is the age of the room. */

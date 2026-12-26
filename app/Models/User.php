@@ -31,6 +31,17 @@ class User extends Authenticatable
         return $this->hasOne(Doctor::class);
     }
 
+    /** The card of somebody who can give blood */
+    public function donor()
+    {
+        return $this->hasOne(Donor::class);
+    }
+
+    public function bloodRequests()
+    {
+        return $this->hasMany(BloodRequest::class);
+    }
+
     /** Phones that want reminders */
     public function devices()
     {
@@ -47,6 +58,12 @@ class User extends Authenticatable
     public function maskedEmail(): string
     {
         return preg_replace('/^(.).*@/u', '$1***@', $this->email);
+    }
+
+    /** Md. Karim Rahman is Karim. A donor and a family see only this part of the name. */
+    public function firstName(): string
+    {
+        return strtok(preg_replace('/^((md|mst|mrs?|মো|মোছা|মোসা)[ঃ.:\s]+)+/iu', '', $this->name) ?: $this->name, ' ');
     }
 
     /** Everyone this user may see: their own profile, profiles they created, and profiles shared with them. */

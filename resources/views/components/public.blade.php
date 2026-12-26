@@ -19,6 +19,7 @@
     <footer class="foot-note">
         <nav class="row wrap" aria-label="{{ __('More pages') }}">
             <a href="{{ route('first-aid') }}">{{ __('First aid') }}</a>
+            <a href="{{ route('blood') }}">{{ __('Blood bank') }}</a>
             <a href="{{ route('rules') }}">{{ __('Rules and sources') }}</a>
             <a href="{{ route('rules') }}#privacy">{{ __('Privacy') }}</a>
             @guest<a href="{{ route('register') }}">{{ __('Open an account') }}</a>@endguest

@@ -39,6 +39,7 @@
     "history.owner.joined": ":detail took over the profile",
     "history.profile.created": "Made the profile",
     "history.target.changed": "Changed the pressure target to :detail",
+    "I can not come": "I cannot come",
     "Let manage": "Let them manage",
     "meal.after": "After food",
     "meal.fasting": "Fasting",

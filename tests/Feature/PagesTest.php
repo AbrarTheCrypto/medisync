@@ -19,7 +19,7 @@ class PagesTest extends TestCase
 {
     /** Who may open which page. "guest" pages are only for people who are not logged in. */
     private const PAGES = [
-        'everyone' => 'home rules check first-aid first-aid.show offline manifest card',
+        'everyone' => 'home rules check first-aid first-aid.show blood offline manifest card',
         'guest' => 'login register password.request password.reset',
         'member' => 'account person.create invite dose.read reminders.due today records records.export reading.show medicines stock prescription alarms alarms.calendar checkups '
             .'family emergency report person.edit reading.create reading.edit medicine.create medicine.edit checkup.create',

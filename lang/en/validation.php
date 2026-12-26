@@ -11,6 +11,7 @@ $noon = 'Choose a noon time between 12:00 PM and 3:59 PM.';
 $evening = 'Choose an evening time between 4:00 PM and 7:59 PM.';
 $night = 'Choose a night time between 8:00 PM and 11:59 PM.';
 $photo = 'Choose a JPG or PNG picture.';
+$month = 'Choose a day within the next 30 days.';
 $year = 'Write the year of birth with four digits, like 1966.';
 
 return [
@@ -73,6 +74,8 @@ return [
         'role' => ['required' => 'Choose family or doctor.'],
         'relation' => ['required' => 'Choose who it is in the family.'],
         'birth_year' => ['integer' => $year, 'between' => $year],
+        'needed_on' => ['after_or_equal' => $month, 'before_or_equal' => $month],
+        'last_given_on' => ['before_or_equal' => 'Choose today or an earlier day.'],
         'phone' => ['regex' => 'Write the phone number with digits only, like 01XXXXXXXXX.'],
 
         'every' => ['required' => 'Choose how often.'],
@@ -153,6 +156,9 @@ return [
         'certificate' => 'photo of the certificate',
         'admin_note' => 'reason',
         'phone' => 'phone number',
+        'bags' => 'number of bags',
+        'needed_on' => 'day',
+        'last_given_on' => 'day',
         'level' => 'permission',
     ],
 ];

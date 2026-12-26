@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSystemController;
 use App\Http\Controllers\AlarmController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BloodController;
 use App\Http\Controllers\CheckupController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskController;
@@ -38,6 +39,7 @@ Route::post('language/{language}', [HomeController::class, 'language'])->whereIn
 Route::post('demo/{role}', [DemoController::class, 'start'])->whereIn('role', DemoWorld::ROLES)->middleware('throttle:demo')->name('demo');
 Route::get('first-aid', [FirstAidController::class, 'index'])->name('first-aid');
 Route::get('first-aid/{topic}', [FirstAidController::class, 'show'])->name('first-aid.show');
+Route::get('blood', [BloodController::class, 'index'])->name('blood');
 Route::get('card/{code}', [EmergencyController::class, 'card'])->middleware('throttle:public')->name('card');
 Route::view('offline', 'offline')->name('offline');
 Route::get('manifest.webmanifest', [HomeController::class, 'manifest'])->name('manifest');
@@ -90,6 +92,17 @@ Route::middleware(['auth', 'role:member'])->group(function () {
     Route::get('reminders/due', [ReminderController::class, 'due'])->name('reminders.due');
 
     Route::get('dose', [MedicineController::class, 'read'])->name('dose.read');
+
+    // The blood bank. Whose card, request or answer it is comes from the login, never from the address.
+    Route::prefix('blood')->group(function () {
+        Route::post('requests', [BloodController::class, 'ask'])->middleware('throttle:blood')->name('blood.ask');
+        Route::post('requests/{id}/close', [BloodController::class, 'close'])->name('blood.close');
+        Route::post('requests/{id}/answer', [BloodController::class, 'answer'])->middleware('throttle:blood')->name('blood.answer');
+        Route::delete('requests/{id}/answer', [BloodController::class, 'takeBack'])->name('blood.take-back');
+        Route::put('card', [BloodController::class, 'saveCard'])->name('donor.save');
+        Route::patch('card', [BloodController::class, 'tapCard'])->name('donor.tap');
+        Route::delete('card', [BloodController::class, 'deleteCard'])->name('donor.delete');
+    });
 
     // scopeBindings: a reading or a medicine in the address has to belong to the person in the address.
     Route::prefix('people/{person}')->scopeBindings()->group(function () {

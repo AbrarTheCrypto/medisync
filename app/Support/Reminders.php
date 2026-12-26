@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
-/** What one user has to be reminded of: a medicine that is due, a pressure or sugar that has to be measured again, and tablets that end soon. */
+/** What one user has to be reminded of: a medicine that is due, a pressure or sugar to measure again, tablets that end soon, and for a donor: somebody needs blood. */
 class Reminders
 {
     /** Everything that became due between these two moments. Each one has a title, a text and a link. Nobody is woken up for the example family. */
@@ -16,7 +16,7 @@ class Reminders
 
         $people = $user->family()->where('is_sample', false)->load('medicines')->filter(fn ($person) => $user->can('manage', $person));
 
-        return $people->flatMap(function ($person) use ($from, $isNow) {
+        $reminders = $people->flatMap(function ($person) use ($from, $isNow) {
             // The plan of the day of $from: shortly after midnight the dose of 23:59 is one of yesterday.
             $medicines = DayPlan::slots($person, $from)
                 ->filter(fn ($slot) => $isNow($slot->at) && $slot->taken < $slot->total)
@@ -45,7 +45,22 @@ class Reminders
                 : [];
 
             return $medicines->concat($again)->concat($buy);
-        })->values();
+        });
+
+        return $reminders->toBase()->concat(self::blood($user, $from, $to))->values();
+    }
+
+    /** New requests that this donor can help with. Only the group, the hospital and the day, the rest is behind the login. */
+    private static function blood(User $user, Carbon $from, Carbon $to): Collection
+    {
+        $donor = $user->donor()->with('user')->first();
+        $requests = $donor ? BloodBank::requestsFor($donor)->whereBetween('created_at', [$from, $to])->get() : collect();
+
+        return $requests->toBase()->map(fn ($one) => [
+            'title' => __(':group blood is needed', ['group' => $one->blood_group]),
+            'text' => $one->hospital.', '.nearDay($one->needed_on),
+            'url' => route('blood'),
+        ]);
     }
 
     /** Runs every minute (routes/console.php) and wakes up the phones of everyone who has something due. */

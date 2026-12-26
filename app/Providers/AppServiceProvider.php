@@ -71,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('invite', fn (Request $request) => Limit::perHour(20)->by('invite:'.$who($request)));
         RateLimiter::for('ask', fn (Request $request) => Limit::perHour(20)->by('ask:'.$who($request)));     // questions to doctors and complaints
+        RateLimiter::for('blood', fn (Request $request) => Limit::perHour(20)->by('blood:'.$who($request)));     // new requests and answers of donors
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(300)->by('public:'.$address($request)));
     }
 }

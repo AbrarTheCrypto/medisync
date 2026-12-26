@@ -525,6 +525,16 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 .ecard header h1 { padding-right: 86px; } .ecard section h2 { color: var(--soft); font-size: 1.05rem; } .ecard .btn + .btn { margin-top: 8px; }
 .blood { position: absolute; right: 18px; top: 18px; display: grid; justify-items: center; padding: 8px 14px; border-radius: 16px; background: #fff; color: #b3261e; } .blood b { font: 700 1.9rem/1 var(--head); }
 
+/* The blood bank: a group as a drop, the eight groups to tap */
+.drop { flex: none; width: 46px; height: auto; } .drop.big { width: 74px; }
+.drop path { fill: #b3261e; } .drop text { fill: #fff; font: 700 19px var(--head); } .drop .long { font-size: 15px; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .groups > * { justify-content: center; }
+.groups a { display: grid; place-items: center; min-height: 52px; border: 2px solid transparent; border-radius: 14px; background: var(--tint); color: inherit; font-size: 1.15rem; text-decoration: none; }
+.groups a:hover, .groups a[aria-current] { border-color: var(--key); background: var(--key-soft); }
+.fits { display: grid; gap: 6px; } .fits dd { gap: 6px; margin-bottom: 8px; } .fits .tag { padding: 4px 12px; font-size: 1.05rem; }
+.cols + .blood-rules { margin-top: 32px; }
+
 .gate main { max-width: 460px; margin: 0 auto; padding: 28px 18px 10px; }
 .gate .brand { margin-bottom: 14px; }
 .gate .switches { justify-content: center; gap: 0; } .gate .switches .item { width: auto; gap: 8px; color: var(--soft); font-size: .95rem; }

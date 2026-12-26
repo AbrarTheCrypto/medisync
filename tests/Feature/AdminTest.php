@@ -416,7 +416,7 @@ class AdminTest extends TestCase
 
         $numbers = array_map(fn ($admin) => $this->logInAs($admin)->get(route('admin.system'))->viewData('numbers'), $admins);
         $this->assertSame([3, 1, 1], [$numbers[0]['Family accounts'], $numbers[0]['Profiles'], $numbers[0]['Entries today']]);
-        $this->assertSame([7, 7, 3], [$numbers[1]['Family accounts'], $numbers[1]['Profiles'], $numbers[1]['Verified doctors']]);
+        $this->assertSame([9, 7, 3], [$numbers[1]['Family accounts'], $numbers[1]['Profiles'], $numbers[1]['Verified doctors']]);
 
         foreach ([[$admins[1], $this->person->owner], [$admins[1], DemoWorld::account($rooms[1], 'parent')], [$real, DemoWorld::account($rooms[0], 'parent')]] as [$admin, $stranger]) {
             $this->logInAs($admin)->block($stranger)->assertNotFound();
