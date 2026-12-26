@@ -13,6 +13,7 @@ class DemoController extends Controller
     /** One tap opens the app as a caregiver, a parent, a doctor or an admin, in a private practice room. */
     public function start(Request $request, string $role)
     {
+        abort_unless(config('app.demo'), 404);
         $room = $request->session()->get('demo_room');
         $user = $room ? DemoWorld::account($room, $role) : null;
 

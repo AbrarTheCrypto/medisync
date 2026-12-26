@@ -1,6 +1,6 @@
 {{-- The frame of the pages that anyone can open --}}
-@props(['title' => null, 'description' => null])
-<x-html :title="$title" :description="$description" index>
+@props(['title' => null, 'description' => null, 'sky' => false])
+<x-html :title="$title" :description="$description" :sky="$sky" index>
     <x-demo-bar/>
     <header class="bar top">
         <a class="brand" href="{{ route('home') }}"><img src="{{ asset('img/icon.svg') }}" alt="" width="36" height="36"><span>{{ config('app.name') }}</span></a>

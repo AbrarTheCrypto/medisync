@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Post;
 use App\Support\SampleFamily;
+use App\Support\SignUp;
+use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +14,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
-/** Register, log in, log out and set a new password. */
+/** Open an account, log in, log out and set a new password. With Google: GoogleController. */
 class AuthController extends Controller
 {
     public function showLogin()
@@ -20,7 +23,7 @@ class AuthController extends Controller
     }
 
     /** Did this visitor come here from an invite link? Then the page says why an account is needed. */
-    private function invited(): bool
+    protected function invited(): bool
     {
         return str_contains((string) session('url.intended'), '/invite/');
     }
@@ -32,8 +35,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // A family stays logged in on its own phone. A doctor or the admin may sit at a computer that others use too.
-        $family = User::where('email', $data['email'])->value('role') === 'member';
+        $family = User::where('email', $data['email'])->value('role') === 'member';      // see enter()
 
         if (! Auth::attempt($data, remember: $family)) {
             // The same words for a wrong email and a wrong password, so nobody can find out who has an account.
@@ -52,35 +54,87 @@ class AuthController extends Controller
         return redirect()->intended($request->user()->homeUrl());
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
-        return view('auth.register', ['invited' => $this->invited()]);
+        return view('auth.register', ['invited' => $this->invited(), 'role' => $request->query('as') === 'doctor' ? 'doctor' : 'member']);
     }
 
+    /** Step 1: the form. A code goes to the email address, and the account is opened when the code comes back (step 2). */
     public function register(Request $request)
     {
-        $data = $request->validate([
+        $form = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'email', 'max:255', ...(Post::works() ? [] : ['unique:users'])],
             'password' => ['required', 'string', PasswordRule::defaults()],
             'role' => ['required', 'in:member,doctor'],         // nobody can register as admin
         ]);
 
-        $user = new User(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
-        $user->role = $data['role'];
+        if (! Post::works()) {                               // no mail server, as on a computer at home: no code
+            return $this->open($request, fn () => SignUp::make($form));
+        }
 
+        return SignUp::begin($form) ? redirect()->route('register.code') : $this->noMail();
+    }
+
+    public function showCode()
+    {
+        return SignUp::waiting() ? view('auth.code', ['email' => SignUp::waiting()['email']]) : redirect()->route('register');
+    }
+
+    /** Step 2: the code from the mail */
+    public function confirm(Request $request)
+    {
+        if (! SignUp::waiting()) {
+            return redirect()->route('register');
+        }
+
+        $code = preg_replace('/\D/', '', (string) $request->input('code'));
+
+        return $this->open($request, fn () => SignUp::user($code)) ?? back()->withErrors(['code' => SignUp::open()
+            ? __('This code is not right. Look at the newest mail and type the six digits.')
+            : __('This code does not work any more. Get a new one.')]);
+    }
+
+    public function sendCodeAgain()
+    {
+        if (! SignUp::waiting()) {
+            return redirect()->route('register');
+        }
+
+        return SignUp::again() ? back()->with('done', __('A new code is on its way.')) : $this->noMail();
+    }
+
+    private function noMail()
+    {
+        return back()->withInput(request()->only('name', 'email', 'role'))
+            ->withErrors(['limit' => __('No mail can be sent right now. Try again in an hour, or continue with Google.')]);
+    }
+
+    /** Opens a new account and logs in. $make returns the new user, or nothing. */
+    protected function open(Request $request, Closure $make)
+    {
         try {
-            $user->save();
+            $user = $make();
         } catch (UniqueConstraintViolationException) {       // the same form came twice at the same moment
             return redirect()->route('login')->withInput($request->only('email'));
         }
 
-        Auth::login($user, remember: $user->role === 'member');
-        $request->session()->regenerate();
+        if (! $user) {
+            return null;
+        }
 
         if ($user->role === 'member' && ! $this->invited()) {
             SampleFamily::for($user);                        // an empty app explains nothing
         }
+
+        return $this->enter($request, $user);
+    }
+
+    /** Logs in. A family stays logged in on its own phone. A doctor or the admin may sit at a computer that others use too. */
+    protected function enter(Request $request, User $user)
+    {
+        Auth::login($user, remember: $user->role === 'member');
+        $request->session()->regenerate();
 
         return redirect()->intended($user->homeUrl());
     }
@@ -96,8 +150,7 @@ class AuthController extends Controller
 
     public function showForgot()
     {
-        // A live site without a mailbox can not send a link. Then the page says so.
-        return view('auth.forgot', ['sendsMail' => ! (app()->isProduction() && config('mail.default') === 'log')]);
+        return view('auth.forgot', ['sendsMail' => Post::works()]);       // without a mail server the page says so
     }
 
     public function sendReset(Request $request)
@@ -123,7 +176,8 @@ class AuthController extends Controller
         ]);
 
         $status = Password::reset($data, function (User $user, string $password) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            // The link came by mail, so the address belongs to this person.
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60), 'email_verified_at' => $user->email_verified_at ?? now()])->save();
         });
 
         return $status === Password::PASSWORD_RESET

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\Letter;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /** Register, log in, a new password and "delete my account". */
@@ -72,7 +72,7 @@ class AccountTest extends TestCase
     /** Otherwise a stranger could find out who has an account. The time must not tell it either, so a failed log in always takes as long. */
     public function test_a_wrong_password_and_an_unknown_email_get_the_same_answer(): void
     {
-        Notification::fake();
+        Mail::fake();
         $this->assertGreaterThanOrEqual(500_000, (require config_path('auth.php'))['timebox_duration']);
         $answers = array_map(fn ($email) => [
             $this->login($email, 'wrong1234')->assertSessionHasErrors('email')->getSession()->get('errors')->first('email'),
@@ -80,16 +80,17 @@ class AccountTest extends TestCase
         ], [$this->arif->email, 'nobody@example.com']);
 
         $this->assertSame($answers[0], $answers[1]);
-        Notification::assertCount(1);
+        Mail::assertSentCount(1);
     }
 
     public function test_a_forgotten_password_can_be_set_again_once_and_within_an_hour(): void
     {
-        Notification::fake();
+        Mail::fake();
         [$first, $late] = array_map(function (User $user) {
             $this->post(route('password.email'), ['email' => $user->email]);
+            $link = Mail::sent(Letter::class, fn ($mail) => $mail->hasTo($user->email))->first()->button[1];
 
-            return ['token' => Notification::sent($user, ResetPassword::class)->first()->token, 'email' => $user->email, 'password' => 'new-secret1'];
+            return ['token' => basename(parse_url($link, PHP_URL_PATH)), 'email' => $user->email, 'password' => 'new-secret1'];
         }, [$this->arif, $this->member()]);
 
         $this->post(route('password.update'), $first)->assertRedirect(route('login'));
@@ -97,6 +98,7 @@ class AccountTest extends TestCase
         $this->clockIs('13:01');
         $this->post(route('password.update'), $late)->assertSessionHasErrors('email');
         $this->login($first['email'], 'new-secret1')->assertRedirect(route('app'));
+        $this->assertNotNull(auth()->user()->email_verified_at);          // the link came by mail, so the address is proven
     }
 
     /** The name and the easy screen have a form each, so one must not change the other. */

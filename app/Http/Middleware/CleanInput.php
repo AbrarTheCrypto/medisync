@@ -13,7 +13,7 @@ class CleanInput extends TransformsRequest
 {
     private const NUMBERS = [
         'systolic', 'diastolic', 'pulse', 'value', 'birth_year', 'target_systolic', 'target_diastolic',
-        'morning', 'noon', 'evening', 'night', 'stock', 'add', 'days', 'phone', 'bmdc_no', 'bags',
+        'morning', 'noon', 'evening', 'night', 'stock', 'add', 'days', 'phone', 'bmdc_no', 'bags', 'code',
     ];
 
     /** Only two forms send a list: level[] of an invitation and medicines[] of a prescription. Any other list would break the page. */

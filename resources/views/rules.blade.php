@@ -95,6 +95,7 @@
                 <li>{{ __('A doctor reads a report only while the question is open, at most 30 days.') }}</li>
                 <li>{{ __('An admin sees the name of an account, a part of its email, the day of the last visit and the number of profiles. Certificates and complaints about doctors too, but no health records.') }}</li>
                 <li>{{ __('The emergency card is off until the owner turns it on. A new code stops the old one.') }}</li>
+                <li>{{ __('Whoever continues with Google gives us the name and the email address, nothing else. Google sees no health records. Codes and links leave through the mail service Resend, which sees only the address and that mail.') }}</li>
                 <li>{{ __('No advertising, no tracking and no code from other companies on any page.') }}</li>
                 <li>{{ __('Whoever deletes an account deletes its records at once. The nightly copies of the database keep them for 14 more days. Practice rooms are deleted after a day.') }}</li>
             </ul>

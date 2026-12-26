@@ -47,12 +47,14 @@ class AccountController extends Controller
         return back()->with('done', __('Password changed'));
     }
 
-    /** Deletes the account and every profile it owns. The password is asked once more. */
+    /** Deletes the account and every profile it owns. The password is asked once more, or the email address when there is no password. */
     public function destroy(Request $request)
     {
-        $request->validate(['confirm_password' => ['required', 'current_password']]);
-
         $user = $request->user();
+        $request->validate($user->password
+            ? ['confirm_password' => ['required', 'current_password']]
+            : ['confirm_email' => ['required', 'in:'.$user->email]]);
+
         Auth::logout();
 
         // Profiles that belong to nobody else go too. Profiles owned by someone else stay.

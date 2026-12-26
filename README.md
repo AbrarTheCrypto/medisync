@@ -13,7 +13,8 @@ It opens in Bangla, can be switched to English, and has its own layout for phone
 
 | Part | In one or two sentences |
 |---|---|
-| Today | The medicines of the day by morning, noon, evening and night. One tap marks them as taken, the tablets at home get less, and a part of the ring of the day fills. |
+| Today | A village by a river under the sky of this hour, with the medicine times on the way of the sun. One tap marks a medicine as taken, the tablets at home get less, and a part of the ring of the day fills. In dark mode the sun goes down and the moon comes up. |
+| Accounts | Continue with Google, or with an email address and a password. Then a code with six digits comes by mail, and the account opens when it is typed. |
 | Pressure and sugar | Every number gets an answer: its group, the steps for this minute, what helps at home, what not to do, and the signs that mean 999. A high pressure or a low sugar starts a countdown to the second measurement. |
 | Reminders | The phone gets a message at medicine time and when it is time to measure again, also when the app is closed. Clock and calendar alarms with a name work too. |
 | First aid | Thirty topics from stroke to snake bite, in simple Bangla and English, each with its sources. Open to everyone, also without internet. |
@@ -51,9 +52,20 @@ The database is one SQLite file. For MySQL change `DB_CONNECTION` in `.env`, fil
 
 ## Try the four roles
 
-Press Try the demo on the first page. No account is needed. The bar at the top changes the role with one tap: son, father, doctor and admin. Every visitor gets a private practice room with invented people, and what one role does, the others see. A room is deleted after a day.
+On your own computer the log in page has four buttons: son, father, doctor and admin. No account is needed. The bar at the top changes the role with one tap. Everybody gets a private practice room with invented people, and what one role does, the others see. A room is deleted after a day.
+
+On a live site these buttons are off, there everybody opens an account. For a presentation `DEMO_ROOMS=true` turns them on.
 
 Nobody can register as an admin. The only way is `php artisan admin:create you@example.com`.
+
+## Log in with Google, and mails
+
+Both are off until their keys are in `.env`. Without them accounts open with an email address and a password only.
+
+1. Google: make a client of the type Web application at https://console.cloud.google.com/auth/clients, with the redirect address `APP_URL/auth/google/callback`. Put its two keys into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+2. Mails: any mail service with SMTP. We use https://resend.com. Put `MAIL_MAILER=smtp` and the key into `MAIL_PASSWORD`, and an address of your own domain into `MAIL_FROM_ADDRESS`.
+
+`GoogleController.php` has the three steps of Google in 120 lines without a package. `SignUp.php` keeps a new account in the session until the code is right. `Post.php` counts every mail, so nobody can fill a mailbox.
 
 ## How one click travels
 
@@ -73,12 +85,13 @@ Arif writes the pressure 186/124 of his father:
 | `app/Http/Controllers` | one controller for each part of the site |
 | `app/Models` | one class for each table |
 | `app/Policies/PersonPolicy.php` | who may open a health profile |
+| `app/Mail/Letter.php` | the four mails of the app |
 | `app/Support` | the rules: pressure and sugar groups, first aid, day plan, dose reader, prescription reader, stock, reminders, the two scores, the example family |
 | `app/Http/Middleware` | language, roles, safety headers, blocking, clean input |
 | `resources/steps.php` | what to do after a pressure or a sugar, for every group, in both languages |
 | `resources/first-aid` | one file for each first aid topic |
 | `resources/views` | all pages, written in Blade |
-| `public` | `css/app.css`, `js/app.js` for the pages, `js/remind.js` and `sw.js` for reminders and offline, `js/theme.js` for dark mode |
+| `public` | `css/app.css`, `js/app.js` for the pages, `js/remind.js` and `sw.js` for reminders and offline, `js/theme.js` for dark mode, `js/sky.js` for the sky over the river |
 | `database/migrations` | the tables |
 | `lang` | the Bangla texts, and the messages of the forms in both languages |
 | `tests` | the automatic tests |
@@ -124,6 +137,8 @@ All rules and their main sources are also on the page `/rules`.
 | Every page about a person asks for one of three rights: view, manage or own | `PersonPolicy.php`, `Person::levelFor` |
 | Members, doctors and the admin can open only their own part | `Middleware/Role.php` |
 | Passwords are bcrypt hashes. A new password logs out all other devices | `AuthController.php`, `bootstrap/app.php` |
+| An account opens only when the email address is proven, by a code from a mail or by Google | `SignUp.php`, `GoogleController.php` |
+| Nobody finds out who has an account, and nobody can make the site send a flood of mails | `SignUp.php`, `Post.php` |
 | Limits against guessing, and a lock of 30 minutes for whoever keeps hitting them | `AppServiceProvider.php`, `Middleware/BlockAbusers.php` |
 | Every form carries a CSRF token, sessions are encrypted | all views, `.env.example` |
 | No scripts from other sites, no inline scripts, no frames, private pages are never kept in the browser | `Middleware/SecureHeaders.php` |
@@ -155,10 +170,10 @@ GitHub runs them again after every push and every Monday (`.github/workflows/che
 - The app does not check if two medicines may be taken together.
 - An admin compares certificates by hand, the app does not ask the BMDC register itself.
 - Without internet the records do not open. First aid does.
-- Mails for a forgotten password need an SMTP account in `.env`.
+- Codes and links by mail need the key of a mail service in `.env`.
 
 ## Licences
 
-Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1).
+Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1). The G on the log in button is the official icon of Google and belongs to Google.
 
 Made with Unique Labs, https://www.uniquelabs.org.

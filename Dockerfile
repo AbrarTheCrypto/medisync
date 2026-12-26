@@ -28,7 +28,7 @@ RUN cp docker/apache.conf /etc/apache2/sites-available/000-default.conf \
  && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
 # Settings that are the same everywhere. Secrets and addresses come from the server, never from this file.
-ENV APP_NAME="MediSync" APP_ENV=production APP_DEBUG=false \
+ENV APP_NAME="MediSync" MAIL_FROM_NAME="MediSync" APP_ENV=production APP_DEBUG=false \
     DB_CONNECTION=mysql SESSION_DRIVER=file SESSION_LIFETIME=1440 SESSION_ENCRYPT=true SESSION_SECURE_COOKIE=true \
     CACHE_STORE=file QUEUE_CONNECTION=sync LOG_CHANNEL=stderr LOG_LEVEL=warning \
     VIEW_COMPILED_PATH=/app/bootstrap/cache/views \

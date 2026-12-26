@@ -57,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('register', fn (Request $request) => Limit::perDay(300)->by('register:'.$address($request)));
+        RateLimiter::for('code', fn (Request $request) => Limit::perMinute(10)->by('code:'.$request->session()->getId()));      // SignUp counts the wrong tries
         RateLimiter::for('email', fn (Request $request) => [
             Limit::perHour(3)->by('email:'.$account($request)),
             Limit::perHour(10)->by('email:'.$address($request)),

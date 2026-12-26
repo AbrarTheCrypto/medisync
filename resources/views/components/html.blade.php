@@ -1,7 +1,7 @@
-@props(['title' => null, 'description' => null, 'index' => false])
+@props(['title' => null, 'description' => null, 'index' => false, 'sky' => false])
 @php $errors ??= new Illuminate\Support\ViewErrorBag; @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" data-size="{{ textSize() }}">
+<html lang="{{ app()->getLocale() }}" data-size="{{ textSize() }}" @if ($sky) data-minute="{{ now()->hour * 60 + now()->minute }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,11 +25,12 @@
         <link rel="preload" href="{{ asset('fonts/baloo-bengali-700.woff2') }}" as="font" type="font/woff2" crossorigin>
     @endif
     <script src="{{ file_url('js/theme.js') }}"></script>   {{-- before anything is drawn, so the colours never jump --}}
+    @if ($sky)<script src="{{ file_url('js/sky.js') }}"></script>@endif
     <link rel="stylesheet" href="{{ file_url('css/app.css') }}">
     <script defer src="{{ file_url('js/remind.js') }}"></script>
     <script defer src="{{ file_url('js/app.js') }}"></script>
 </head>
-<body {{ $attributes }}>
+<body {{ $attributes->class(['on-sky' => $sky]) }}>
     <a class="skip" href="#main">{{ __('Go to the page') }}</a>
     {{ $slot }}
 

@@ -10,13 +10,16 @@
         ['phone', __('Call for help'), route('emergency', $person)],
     ];
 @endphp
-<x-app :person="$person" :title="$person->name" easy>
-    <div class="page narrow stack" id="page" data-live>
+<x-app :person="$person" :title="$person->name" easy sky>
+    <div id="page" data-live>
+    <x-sky>
         <header class="hello">
             <h1>{{ now()->dayName }}<br>{{ day(now()) }}</h1>
             <x-ring :day="$day" count/>
         </header>
-
+    </x-sky>
+    <div class="page sheet stack">
+        <x-sample :person="$person"/>
         @if ($again && $can)<x-again :person="$person" :reading="$again"/>@endif
 
         @forelse ($open as $slot)
@@ -48,5 +51,6 @@
         @if ($contact)<a class="btn big wide" href="tel:{{ preg_replace('/[^+0-9]/', '', $contact->phone) }}"><x-icon name="phone"/>{{ __('Call :name', ['name' => $contact->name]) }}</a>@endif
 
         <a class="link" href="{{ route('today', [$person, 'full' => 1]) }}">{{ __('Show everything') }}</a>
+    </div>
     </div>
 </x-app>

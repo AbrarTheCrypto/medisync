@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Mail\Letter;
+use App\Support\Post;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,17 +15,23 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'easy'];        // role is never filled from a form
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'google_id'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'easy' => 'boolean', 'blocked_at' => 'datetime', 'seen_on' => 'date'];
+        return ['password' => 'hashed', 'easy' => 'boolean', 'blocked_at' => 'datetime', 'seen_on' => 'date', 'email_verified_at' => 'datetime'];
     }
 
     /** Arif@Example.com and arif@example.com are the same person. */
     public function setEmailAttribute(string $email): void
     {
         $this->attributes['email'] = mb_strtolower($email);
+    }
+
+    /** Laravel calls this for "forgot password". */
+    public function sendPasswordResetNotification($token): void
+    {
+        Post::send($this->email, Letter::newPassword(route('password.reset', ['token' => $token, 'email' => $this->email])));
     }
 
     public function doctor()

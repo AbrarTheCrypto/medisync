@@ -14,6 +14,9 @@ mkdir -p storage/app/private storage/framework/cache/data storage/framework/sess
   && [ -w storage/framework/sessions ] || stop "The app may not write to /app/storage. On the server: chown -R 33:33 on that volume."
 mkdir -p "$VIEW_COMPILED_PATH"
 
+# With the key of a mail service the app sends real mails. Without it the mails are thrown away, and the pages say so.
+if [ -n "${MAIL_PASSWORD:-}" ]; then export MAIL_MAILER=smtp; else export MAIL_MAILER=array; fi
+
 php artisan migrate --force
 php artisan optimize
 

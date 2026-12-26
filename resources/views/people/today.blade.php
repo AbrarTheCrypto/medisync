@@ -10,17 +10,21 @@
         default => __('All medicines of today are taken'),
     };
 @endphp
-<x-app :person="$person" :title="$person->name" nav="today">
-    <div class="page" id="page" data-live>
-        @if (auth()->user()->easy)<a class="back" href="{{ route('today', $person) }}"><x-icon name="arrow-left"/>{{ __('Easy screen') }}</a>@endif
-        <header class="hello">
-            <div>
-                <p class="soft">{{ day(now(), weekday: true) }}</p>
-                <h1>{{ $words }}</h1>
-            </div>
-            <x-ring :day="$week->last()" count/>
-        </header>
+<x-app :person="$person" :title="$person->name" nav="today" sky>
+    <div id="page" data-live>
+        <x-sky :slots="$slots->filter(fn ($slot) => $slot->at->isToday())">
+            <header class="hello">
+                <div>
+                    <p>{{ day(now(), weekday: true) }}</p>
+                    <h1>{{ $words }}</h1>
+                </div>
+                <x-ring :day="$week->last()" count/>
+            </header>
+        </x-sky>
 
+        <div class="page sheet">
+        @if (auth()->user()->easy)<a class="back" href="{{ route('today', $person) }}"><x-icon name="arrow-left"/>{{ __('Easy screen') }}</a>@endif
+        <x-sample :person="$person"/>
         <div class="cols">
             <div class="stack">
                 @if ($again && $can)<x-again :person="$person" :reading="$again"/>@endif
@@ -108,6 +112,7 @@
                     </section>
                 @endif
             </div>
+        </div>
         </div>
     </div>
 </x-app>

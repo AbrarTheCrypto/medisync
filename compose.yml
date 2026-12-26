@@ -16,13 +16,18 @@ services:
       APP_KEY: base64:${SERVICE_REALBASE64_APPKEY}
       APP_URL: ${APP_URL:-https://medisync.uniquelabz.com}
       DB_URL: mysql://app:${SERVICE_PASSWORD_DB}@db:3306/app
-      MAIL_MAILER: ${MAIL_MAILER:-log}
-      MAIL_HOST: ${MAIL_HOST:-}
+      # "Continue with Google": https://console.cloud.google.com/auth/clients
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Mails with codes and links: https://resend.com. MAIL_PASSWORD is the key from there. Without it no mail leaves.
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.resend.com}
       MAIL_PORT: ${MAIL_PORT:-465}
       MAIL_SCHEME: ${MAIL_SCHEME:-smtps}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_USERNAME: ${MAIL_USERNAME:-resend}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@medisync.uniquelabz.com}
+      # true: the log in page has four practice accounts (son, father, doctor, admin), for a presentation
+      DEMO_ROOMS: ${DEMO_ROOMS:-false}
     mem_limit: 1g
     cpus: 1.5
     pids_limit: 200

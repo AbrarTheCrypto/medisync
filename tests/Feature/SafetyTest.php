@@ -64,7 +64,7 @@ class SafetyTest extends TestCase
             ->filter(fn ($route) => ! in_array('GET', $route->methods()) && preg_grep('/^throttle:/', $route->gatherMiddleware()))->map->uri();
 
         $this->assertEqualsCanonicalizing([
-            'login', 'register', 'forgot-password', 'reset-password', 'account/password', 'account',
+            'login', 'register', 'register/code', 'forgot-password', 'reset-password', 'account/password', 'account',
             'demo/{role}', 'invite/{token}', 'people/{person}/invites', 'desk/papers',
             'people/{person}/ask/{doctor}', 'people/{person}/checkups/{checkup}/complaint', 'people/{person}/prescription', 'blood/requests', 'blood/requests/{id}/answer',
         ], $forms->values()->all());
@@ -158,6 +158,7 @@ class SafetyTest extends TestCase
     /** Someone sends a false address along, so that the mail for a new password leads to a false site. "log" means: there is no mailbox. */
     public function test_the_live_site_links_only_to_itself_and_says_when_it_cannot_send_mail(): void
     {
+        config(['mail.default' => 'smtp']);
         $this->asGuest()->get('/forgot-password')->assertSee('name="email"', false);
         config(['app.url' => 'https://health.example.org', 'mail.default' => 'log']);
         $this->app['env'] = 'production';

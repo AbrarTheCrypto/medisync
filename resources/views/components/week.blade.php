@@ -1,7 +1,14 @@
-{{-- One ring for each of the last seven days --}}
+{{-- The last seven days. A tick: everything was taken. A number: so many of so many. --}}
 @props(['week'])
 <ol class="week">
     @foreach ($week as $day)
-        <li><x-ring :day="$day"/><b>{{ $day->day->isToday() ? __('Today') : shortDay($day->day) }}</b><small class="soft">{{ num($day->taken.'/'.$day->total) }}</small></li>
+        @php
+            $today = $day->day->isToday();
+            $state = match (true) { $day->total === 0 => 'none', $day->taken === $day->total => 'full', $today => 'open', default => 'part' };
+        @endphp
+        <li class="is-{{ $state }}">
+            <span>@if ($state === 'full')<x-icon name="check"/><b class="hide">{{ __('Everything taken') }}</b>@elseif ($state === 'none')<x-icon name="minus"/><b class="hide">{{ __('No medicines') }}</b>@else{{ num($day->taken.'/'.$day->total) }}@endif</span>
+            {{ $today ? __('Today') : shortDay($day->day) }}
+        </li>
     @endforeach
 </ol>

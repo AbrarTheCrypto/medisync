@@ -677,6 +677,15 @@ const parts = {
   '[data-breathe]': button => button.addEventListener('click', () => breathe(button)),
   '[data-share]': button => { button.hidden = !navigator.share; },
   '[data-send]': select => select.addEventListener('change', () => select.form.requestSubmit()),
+  '[data-hero]': box => {                                                    // the first page: pull the sun, and the day passes (js/sky.js)
+    const range = $('[data-hour]', box), cards = $$('[data-from]', box);
+    const show = () => cards.forEach(card => card.classList.toggle('now', +range.value >= +card.dataset.from && +range.value <= +card.dataset.to));
+    range.addEventListener('input', () => { sky.show(+range.value); show(); box.classList.add('pulled'); });
+    show();
+  },
+  '[data-code]': input => input.addEventListener('input', () => {            // the code from the mail: the sixth digit sends it
+    if (latin(input.value).replace(/\D/g, '').length === 6) input.form.requestSubmit();
+  }),
   '[data-joke]': button => {
     const jokes = JSON.parse(button.dataset.joke);
     let i = 0;

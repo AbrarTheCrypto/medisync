@@ -157,13 +157,13 @@ class PagesTest extends TestCase
         }
     }
 
-    /** A new page has to be written into the list above. "app" only sends people on to the right profile. */
+    /** A new page has to be written into the list above. These four only send people on to another page. */
     public function test_no_page_was_forgotten(): void
     {
         $pages = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route) => in_array('GET', $route->methods()) && str_starts_with($route->getActionName(), 'App\\'))->map->getName();
 
-        $this->assertSame(['app'], $pages->diff($this->pagesOf(...array_keys(self::PAGES)))->values()->all());
+        $this->assertSame(['register.code', 'google', 'google.back', 'app'], $pages->diff($this->pagesOf(...array_keys(self::PAGES)))->values()->all());
     }
 
     public function test_every_kind_of_record_can_be_shown_and_written(): void

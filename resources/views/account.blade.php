@@ -61,8 +61,8 @@
                 @if ($user->demo_room)
                     <p class="note"><x-icon name="info"/><span>{{ __('This is a practice account. It has no password and is deleted after a day.') }}</span></p>
                 @else
-                    <p class="soft">{{ __('Email') }}: {{ $user->email }}</p>
-                    <details class="more" @if ($errors->hasAny(['current_password', 'password'])) open @endif>
+                    <p class="soft">{{ __('Email') }}: {{ $user->email }}@if ($user->google_id)<br>{{ __('Connected with Google') }}@endif</p>
+                    @if ($user->password)<details class="more" @if ($errors->hasAny(['current_password', 'password'])) open @endif>
                         <summary>{{ __('Change the password') }}</summary>
                         <form class="stack tight" method="post" action="{{ route('account.password') }}">
                             @csrf @method('put')
@@ -70,13 +70,14 @@
                             <x-password :label="__('New password')" autocomplete="new-password" :hint="__('8 or more, with letters and numbers')"/>
                             <button class="btn">{{ __('Change the password') }}</button>
                         </form>
-                    </details>
-                    <details class="more" @error('confirm_password') open @enderror>
+                    </details>@endif
+                    <details class="more" @if ($errors->hasAny(['confirm_password', 'confirm_email'])) open @endif>
                         <summary class="bad"><x-icon name="trash-2"/>{{ __('Delete my account') }}</summary>
                         <form class="stack tight" method="post" action="{{ route('account.destroy') }}">
                             @csrf @method('delete')
                             <p>{{ __('Your own profile, the profiles you made that have no owner yet, and all their records are deleted. This can not be undone.') }}</p>
-                            <x-password name="confirm_password" :label="__('Password, to be sure')"/>
+                            @if ($user->password)<x-password name="confirm_password" :label="__('Password, to be sure')"/>
+                            @else<x-field name="confirm_email" type="email" :label="__('Type your email address, to be sure')" autocomplete="off" required/>@endif
                             <button class="btn red">{{ __('Delete for ever') }}</button>
                         </form>
                     </details>

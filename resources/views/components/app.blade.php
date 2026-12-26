@@ -1,6 +1,6 @@
 {{-- The frame around every page about a person. On a phone: the name at the top and five buttons at the bottom. On a computer: a side bar.
      The easy screen has only the name at the top, also on a computer. --}}
-@props(['person' => null, 'title', 'nav' => null, 'focus' => false, 'easy' => false])
+@props(['person' => null, 'title', 'nav' => null, 'focus' => false, 'easy' => false, 'sky' => false])
 @php
     $user = auth()->user();
     $people = $user->family();
@@ -17,7 +17,7 @@
         'family' => ['shield-check', __('Family and permission'), route('family', $current)],
     ] : ['first-aid' => ['cross', __('First aid'), route('first-aid')], 'blood' => ['droplet', __('Blood bank'), route('blood')]];
 @endphp
-<x-html :title="$title" class="{{ $easy ? 'easy' : 'with-side' }} {{ $focus ? 'focus' : '' }}">
+<x-html :title="$title" :sky="$sky" class="{{ $easy ? 'easy' : 'with-side' }} {{ $focus ? 'focus' : '' }}">
     <x-demo-bar/>
 
     <aside class="side">
@@ -56,15 +56,7 @@
             @if ($current)<a class="sos" href="{{ route('emergency', $current) }}"><x-icon name="phone"/>{{ isBangla() ? 'জরুরি' : 'SOS' }}</a>@endif
         </header>
 
-        @if ($current?->is_sample && $person)
-            <div class="sample">
-                <p><b>{{ __('This is an example.') }}</b> {{ __(':name is invented. Look around and try everything.', ['name' => $current->name]) }}</p>
-                <div class="row wrap">
-                    <a class="btn slim" href="{{ route('person.create') }}">{{ __('Add my family') }}</a>
-                    <form method="post" action="{{ route('sample.destroy') }}">@csrf @method('delete')<button class="link">{{ __('Remove the example') }}</button></form>
-                </div>
-            </div>
-        @endif
+        @unless ($sky)<x-sample :person="$person"/>@endunless
 
         <main id="main" tabindex="-1">{{ $slot }}</main>
         <x-maker/>

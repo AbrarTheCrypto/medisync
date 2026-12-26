@@ -24,6 +24,7 @@ class SystemCheck
             self::files(),
             self::reminders(),
             self::mail(),
+            self::google(),
             self::photos(),
             ...($admin->demo_room ? [self::secret()] : [self::address(), self::space(), self::versions()]),
         ]));
@@ -63,10 +64,18 @@ class SystemCheck
 
     private static function mail(): object
     {
-        $ok = ! in_array(config('mail.default'), ['log', 'array'], true);
+        $ok = Post::works();
 
-        return self::line(__('Email'), $ok, $ok ? __('It is set up.') : __('It is not set up, so nobody gets a link for a new password.'),
+        return self::line(__('Email'), $ok, $ok ? __('It is set up.') : __('It is not set up. New accounts open without a code, and nobody gets a link for a new password.'),
             __('Fill in the lines with MAIL_ in the file .env.'));
+    }
+
+    private static function google(): object
+    {
+        $keys = count(array_filter(config('services.google')));
+
+        return self::line(__('Log in with Google'), $keys ? $keys === 2 : null, [__('It is not set up. Email and password work.'), __('One of the two keys is missing.'), __('It is set up.')][$keys],
+            __('Fill in the two lines with GOOGLE_ in the file .env.'));
     }
 
     private static function address(): object
