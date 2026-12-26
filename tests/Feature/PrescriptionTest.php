@@ -62,7 +62,7 @@ class PrescriptionTest extends TestCase
         $this->put(route('prescription.save', $this->person), ['medicines' => $rows])->assertRedirect(route('medicines', $this->person))->assertSessionHasNoErrors();
 
         $this->assertSame(['Linatab M 2.5/500', 'Ace XR 665 mg', 'Esoprex 20 mg'], Medicine::orderBy('id')->pluck('name')->all());
-        $this->assertSame(['1+0+1', 'after', 7, null], [($ace = Medicine::find(2))->dose(), $ace->food, $ace->courseDays(), $ace->stock]);
+        $this->assertSame(['1+0+1', 'after', 7, null], [($ace = Medicine::firstWhere('name', 'Ace XR 665 mg'))->dose(), $ace->food, $ace->courseDays(), $ace->stock]);
         $this->get(route('prescription', $this->person))->assertDontSee('Esoprex');           // the list is gone
     }
 
