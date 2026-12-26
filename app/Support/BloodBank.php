@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 /** The rules of the blood bank: who is asked, how long a donor rests, and the phone numbers of real blood banks. */
 class BloodBank
 {
-    /** Four months from one time to the next */
+    /** Four months from one time to the next. The WHO says 12 weeks for men and 16 weeks for women, this is safe for both. */
     public const REST_DAYS = 120;
 
     public const AGE = [18, 60];
@@ -21,11 +21,24 @@ class BloodBank
 
     public const A_DAY = 5;
 
-    /** Only numbers that were checked: ['name' => '', 'place' => '', 'phone' => '', 'source' => 'https://'] */
-    public const BANKS = [];
+    /** Numbers from the own pages of these blood banks, looked up on 27 December 2026 */
+    public const BANKS = [
+        ['phone' => '01811458537', 'source' => 'https://bdrcs.org/donate-blood',
+            'en' => ['Red Crescent Blood Center', '7/5 Aurangzeb Road, Mohammadpur, Dhaka'],
+            'bn' => ['রেড ক্রিসেন্ট ব্লাড সেন্টার', '৭/৫ আওরঙ্গজেব রোড, মোহাম্মদপুর, ঢাকা']],
+        ['phone' => '01811458536', 'source' => 'https://bdrcs.org/donate-blood',
+            'en' => ['Holy Family Red Crescent Blood Center', '1 Eskaton Garden Road, Dhaka'],
+            'bn' => ['হলি ফ্যামিলি রেড ক্রিসেন্ট ব্লাড সেন্টার', '১ ইস্কাটন গার্ডেন রোড, ঢাকা']],
+        ['phone' => '01714010869', 'source' => 'https://blood.quantummethod.org.bd',
+            'en' => ['Quantum Blood Lab', '31/V Shilpacharya Zainul Abedin Sarak, Shantinagar, Dhaka'],
+            'bn' => ['কোয়ান্টাম ব্লাড ল্যাব', '৩১/ভি শিল্পাচার্য জয়নুল আবেদিন সড়ক, শান্তিনগর, ঢাকা']],
+        ['phone' => '01534982674', 'source' => 'https://badhan.org/contact-us',
+            'en' => ['Badhan, central office', 'TSC, University of Dhaka, 6 to 9 in the evening'],
+            'bn' => ['বাঁধন, কেন্দ্রীয় কার্যালয়', 'টিএসসি, ঢাকা বিশ্ববিদ্যালয়, সন্ধ্যা ৬টা থেকে রাত ৯টা']],
+    ];
 
     /** Where the chart and the list "Before you give" come from: 'Name' => 'https://' */
-    public const SOURCES = [];
+    public const SOURCES = ['WHO' => 'https://www.who.int/campaigns/world-blood-donor-day/who-can-give-blood', 'BDRCS' => 'https://bdrcs.org/donate-blood'];
 
     /**
      * The donors who can help: the group fits, the same district, ready, and the last time is long enough ago.

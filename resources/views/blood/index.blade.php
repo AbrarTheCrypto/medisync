@@ -129,8 +129,9 @@
                     <h2>{{ __('Phone numbers of blood banks') }}</h2>
                     <ul class="lines">
                         @foreach (BloodBank::BANKS as $bank)
-                            <li><span class="text"><b>{{ $bank['name'] }}</b><br><span class="soft">{{ $bank['place'] }}, <a href="{{ $bank['source'] }}" target="_blank" rel="noopener noreferrer">{{ __('Source') }}</a></span></span>
-                                <a class="btn slim" href="tel:{{ preg_replace('/[^+0-9]/', '', $bank['phone']) }}" aria-label="{{ __('Call') }}: {{ $bank['name'] }}"><x-icon name="phone"/>{{ num($bank['phone']) }}</a></li>
+                            @php [$name, $place] = $bank[app()->getLocale()]; @endphp
+                            <li><span class="text"><b>{{ $name }}</b><br><span class="soft">{{ $place }}, <a href="{{ $bank['source'] }}" target="_blank" rel="noopener noreferrer">{{ __('Source') }}</a></span></span>
+                                <a class="btn slim" href="tel:{{ preg_replace('/[^+0-9]/', '', $bank['phone']) }}" aria-label="{{ __('Call') }}: {{ $name }}"><x-icon name="phone"/>{{ num($bank['phone']) }}</a></li>
                         @endforeach
                     </ul>
                 @endif
