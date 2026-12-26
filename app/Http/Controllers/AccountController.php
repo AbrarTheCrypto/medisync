@@ -47,13 +47,13 @@ class AccountController extends Controller
         return back()->with('done', __('Password changed'));
     }
 
-    /** Deletes the account and every profile it owns. The password is asked once more, or the email address when there is no password. */
+    /** Deletes the account and every profile it owns. The password is asked once more. Who comes with Google types the email address. */
     public function destroy(Request $request)
     {
         $user = $request->user();
-        $request->validate($user->password
-            ? ['confirm_password' => ['required', 'current_password']]
-            : ['confirm_email' => ['required', 'in:'.$user->email]]);
+        $request->validate($user->google_id
+            ? ['confirm_email' => ['required', 'in:'.$user->email]]
+            : ['confirm_password' => ['required', 'current_password']]);
 
         Auth::logout();
 

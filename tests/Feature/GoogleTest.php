@@ -72,13 +72,19 @@ class GoogleTest extends TestCase
         $this->assertSame([$user->password, '1234567890'], [$user->fresh()->password, $user->fresh()->google_id]);
     }
 
-    /** Somebody opened an account with the address of another person before mails were sent. When the real owner comes, the old password must not work. */
-    public function test_a_password_from_somebody_who_never_proved_the_address_stops_working(): void
+    /** Somebody opened an account with the address of another person before mails were sent. When the real owner comes, he is out, also where he is still logged in. */
+    public function test_somebody_who_never_proved_the_address_is_out_when_the_owner_comes(): void
     {
         $user = $this->member();
         $user->forceFill(['email' => 'rafi@gmail.com'])->save();
-        $this->comeBack()->assertRedirect(route('app'));
-        $this->assertNull($user->fresh()->password);
+        $this->post(route('login'), ['email' => 'rafi@gmail.com', 'password' => 'secret123'])->assertRedirect(route('app'));
+        $this->get(route('account'))->assertOk();
+        $stranger = session()->all();
+
+        $this->asGuest()->comeBack()->assertRedirect(route('app'));
+        $this->assertTrue(auth()->user()->is($user));
+
+        $this->asGuest()->withSession($stranger)->get(route('account'))->assertRedirect(route('login'));
         $this->asGuest()->post(route('login'), ['email' => 'rafi@gmail.com', 'password' => 'secret123'])->assertSessionHasErrors('email');
     }
 

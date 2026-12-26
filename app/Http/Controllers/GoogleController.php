@@ -92,8 +92,9 @@ class GoogleController extends AuthController
             return false;
         }
 
-        if (! $user->email_verified_at) {                    // whoever made this account has never proven the address: that password must not work any more
-            $user->forceFill(['password' => null, 'remember_token' => Str::random(60), 'email_verified_at' => now()]);
+        // Whoever made this account has never proven the address. Another password ends the old one and every log in that is still open.
+        if (! $user->email_verified_at) {
+            $user->forceFill(['password' => Str::random(60), 'remember_token' => Str::random(60), 'email_verified_at' => now()]);
         }
 
         $user->forceFill(['google_id' => $card['sub']])->save();

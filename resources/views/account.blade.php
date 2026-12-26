@@ -76,8 +76,8 @@
                         <form class="stack tight" method="post" action="{{ route('account.destroy') }}">
                             @csrf @method('delete')
                             <p>{{ __('Your own profile, the profiles you made that have no owner yet, and all their records are deleted. This can not be undone.') }}</p>
-                            @if ($user->password)<x-password name="confirm_password" :label="__('Password, to be sure')"/>
-                            @else<x-field name="confirm_email" type="email" :label="__('Type your email address, to be sure')" autocomplete="off" required/>@endif
+                            @if ($user->google_id)<x-field name="confirm_email" type="email" :label="__('Type your email address, to be sure')" autocomplete="off" required/>
+                            @else<x-password name="confirm_password" :label="__('Password, to be sure')"/>@endif
                             <button class="btn red">{{ __('Delete for ever') }}</button>
                         </form>
                     </details>
