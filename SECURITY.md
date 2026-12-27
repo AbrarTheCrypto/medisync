@@ -23,3 +23,5 @@ You may test on your own computer (see README) or with your own account on the l
 - A report link for a doctor and the emergency card can be read by everyone who has the link. That is their purpose. The report link ends after 24 hours, the card can be switched off at any time.
 - Ids in addresses count up. Every page checks the permission, so a guessed id opens nothing.
 - The copy of the database is on the same server and is not encrypted.
+- The phone number of a blood donor is not checked. Somebody could type the number of another person.
+- The three sample doctors are accounts with an address that cannot get mail and a password that nobody knows. The app answers for them, and every page marks them as an example.
