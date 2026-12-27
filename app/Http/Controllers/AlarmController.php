@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-/** One alarm for each time of day, not one for each medicine: "Abba: night medicine 💊" */
+/** One alarm for each time of day, not one for each medicine: "Abbu: night medicine 💊" */
 class AlarmController extends Controller
 {
     public function index(Request $request, Person $person)
