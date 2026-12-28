@@ -81,12 +81,13 @@
                     </details>@endif
                     <details class="more" @if ($errors->hasAny(['confirm_password', 'confirm_email'])) open @endif>
                         <summary class="bad"><x-icon name="trash-2"/>{{ __('Delete my account') }}</summary>
-                        <form class="stack tight" method="post" action="{{ route('account.destroy') }}">
+                        <form class="stack tight" method="post" action="{{ route('account.destroy') }}" data-ask="{{ __('Delete your account for ever?') }}">
                             @csrf @method('delete')
                             <p>{{ __('Your own profile, the profiles you made that have no owner yet, and all their records are deleted. This can not be undone.') }}</p>
                             @if ($user->google_id)<x-field name="confirm_email" type="email" :label="__('Type your email address, to be sure')" autocomplete="off" required/>
                             @else<x-password name="confirm_password" :label="__('Password, to be sure')"/>@endif
-                            <button class="btn red">{{ __('Delete for ever') }}</button>
+                            <button class="btn red" data-hold>{{ __('Delete for ever') }}</button>
+                            <p class="hint needs-js">{{ __('To delete, press and hold the button until it is full.') }}</p>
                         </form>
                     </details>
                 @endif

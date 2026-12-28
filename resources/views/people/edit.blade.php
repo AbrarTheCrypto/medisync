@@ -17,11 +17,12 @@
         @can('own', $person)
             <details class="more" @if ($errors->has('name_again')) open @endif>
                 <summary class="bad"><x-icon name="trash-2"/>{{ __('Delete this profile') }}</summary>
-                <form class="stack tight" method="post" action="{{ route('person.destroy', $person) }}">
+                <form class="stack tight" method="post" action="{{ route('person.destroy', $person) }}" data-ask="{{ __('Delete the profile of :name for ever?', ['name' => $person->name]) }}">
                     @csrf @method('delete')
                     <p>{{ __('Every reading, medicine, permission and doctor answer of :name is deleted. This can not be undone.', ['name' => $person->name]) }}</p>
                     <x-field name="name_again" :label="__('Type the name :name to be sure', ['name' => $person->name])" autocomplete="off" required/>
-                    <button class="btn red">{{ __('Delete for ever') }}</button>
+                    <button class="btn red" data-hold>{{ __('Delete for ever') }}</button>
+                    <p class="hint needs-js">{{ __('To delete, press and hold the button until it is full.') }}</p>
                 </form>
             </details>
         @endcan

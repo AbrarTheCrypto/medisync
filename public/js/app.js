@@ -19,9 +19,11 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const say = bangla
   ? { yes: 'হ্যাঁ', no: 'না, থাক', stop: 'বন্ধ করুন', fill: 'এই ঘরটা পূরণ করুন।', pick: 'একটা বেছে নিন।', tick: 'এখানে টিক দিন।',
-      longer: 'আরেকটু খুলে লিখুন।', check: 'এটা আরেকবার দেখুন।', hold: 'কপি হয়নি। লেখাটা চেপে ধরে কপি করুন।', offline: 'ইন্টারনেট আছে কি না দেখুন।' }
+      longer: 'আরেকটু খুলে লিখুন।', check: 'এটা আরেকবার দেখুন।', hold: 'কপি হয়নি। লেখাটা চেপে ধরে কপি করুন।', offline: 'ইন্টারনেট আছে কি না দেখুন।',
+      slow: 'ইন্টারনেট ধীর। একটু অপেক্ষা করুন, একবার চাপলেই হবে।' }
   : { yes: 'Yes', no: 'No, keep it', stop: 'Stop', fill: 'Please fill this in.', pick: 'Choose one.', tick: 'Tick this box.',
-      longer: 'Write a little more.', check: 'Please check this.', hold: 'Not copied. Press and hold the text to copy it.', offline: 'Please check the internet.' };
+      longer: 'Write a little more.', check: 'Please check this.', hold: 'Not copied. Press and hold the text to copy it.', offline: 'Please check the internet.',
+      slow: 'The internet is slow. Please wait, one tap is enough.' };
 
 /* element('button', { className: 'btn', textContent: 'Yes' }) */
 const element = (name, properties = {}, ...children) => {
@@ -93,14 +95,16 @@ document.addEventListener('submit', async event => {
 
   if (form.dataset.ask && !form.dataset.sure) {                     // "Are you sure?" in our own words
     event.preventDefault();
-    if (await ask(form.dataset.ask)) { form.dataset.sure = 'yes'; form.requestSubmit(); }
+    if (await ask(form.dataset.ask, button)) { form.dataset.sure = 'yes'; form.requestSubmit(); }
     return;
   }
   if (form.matches('[data-remove]')) return removeRow(event, form);
 
   if (form.matches('.busy')) return event.preventDefault();         // no double taps
   form.classList.add('busy');
-  if (!form.dataset.swap) return setTimeout(() => form.classList.remove('busy'), 4000);       // an ordinary form: the browser sends it
+  const rest = work(button ?? $('.btn:not(.line)', form), form.dataset.swap !== 'photo');      // reading a photo takes long with every internet
+  const done = () => { form.classList.remove('busy'); rest(); };
+  if (!form.dataset.swap) return untilGone(done);                   // an ordinary form: the browser sends it
 
   event.preventDefault();
   sending = true;
@@ -111,9 +115,32 @@ document.addEventListener('submit', async event => {
   const next = answer?.ok && await readPage(answer).catch(() => null);
   const how = { address: form.dataset.swap === 'page' && answer?.url, saved: form.elements._method?.value !== 'delete' };
   if (!next || !swapPage(next, how)) withoutSwap(form, answer);
-  form.classList.remove('busy');
+  done();
   sending = false;
 });
+
+/* Slow internet: the button becomes a bar (css/app.css), and after six seconds the page says why it takes long. What comes back ends both. */
+function work(button, tell = true) {
+  button?.classList.add('working');
+  const late = tell && setTimeout(() => showToast(say.slow), 6000);
+  return () => { clearTimeout(late); button?.classList.remove('working'); };
+}
+
+/* An app on the home screen has no sign of its own that the next page is on its way. So a line runs at the top until this page goes. */
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]'), here = address => address.split('#')[0];
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+  if (link.origin !== location.origin || here(link.href) === here(location.href)) return;      // a phone number, another site, a place on this page
+  root.classList.add('leaving');
+  const rest = work();
+  untilGone(() => { root.classList.remove('leaving'); rest(); });
+});
+
+/* When this page goes, or after twenty seconds without an answer: then it may be tried again. */
+function untilGone(end) {
+  addEventListener('pagehide', end, { once: true });
+  setTimeout(end, 20000);
+}
 
 /* The answer does not fit into this page. */
 function withoutSwap(form, answer) {
@@ -208,15 +235,40 @@ setInterval(async () => {
   if (!sending && page.isConnected && $('#page', next)?.innerHTML !== seen) swapPage(next);
 }, 30000);
 
-/* "Are you sure?" The answer is true or false. */
-const ask = question => new Promise(answer => {
+/* "Are you sure?" The answer is true or false. The box grows from the button that was tapped. */
+const ask = (question, from) => new Promise(answer => {
   const button = (text, look, value) => element('button', { className: 'btn ' + look, textContent: text, autofocus: !value, onclick: () => { box.close(); answer(value); } });
   const box = element('dialog', { className: 'menu ask', onclose: () => { answer(false); box.remove(); } },
     element('h3', { textContent: question }),
     element('div', { className: 'row wrap' }, button(say.yes, 'red', true), button(say.no, 'line', false)));
   document.body.append(box);
   box.showModal();
+  if (!from) return;
+  const { left, top, width, height } = from.getBoundingClientRect();
+  box.style.transformOrigin = `${left + width / 2 - box.offsetLeft}px ${top + height / 2 - box.offsetTop}px`;
 });
+
+/* A button that deletes for ever (data-hold). Held down for one second it is full and does it, and whoever lets go before has changed nothing.
+   A short tap, the keyboard and a screen reader get the question of the form instead. */
+function holdDown(button) {
+  let timer, began, early = -Infinity;
+  const stop = () => { clearTimeout(timer); button.classList.remove('held'); };
+  button.addEventListener('pointerdown', event => {
+    if (event.button || !button.form.reportValidity()) return;              // something is missing, the browser shows what
+    button.releasePointerCapture(event.pointerId);                          // a finger that slides away has let go too
+    button.classList.add('held');
+    began = event.timeStamp;
+    timer = setTimeout(() => {
+      navigator.vibrate?.(30);
+      button.form.dataset.sure = 'yes';
+      button.form.requestSubmit(button);
+    }, 1000);
+  });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(type, stop);
+  button.addEventListener('pointerup', event => { if (event.timeStamp - began > 300) early = event.timeStamp; });        // held, but let go too early
+  button.addEventListener('click', event => { if (event.timeStamp - early < 500) event.preventDefault(); });             // so the tap that follows is none
+  button.addEventListener('contextmenu', event => event.preventDefault());
+}
 
 /* ---------------------------------------------------------------- 4 Write a pressure */
 
@@ -675,6 +727,7 @@ const parts = {
   '[data-timer]': countdown,
   '[data-listen]': listen,
   '[data-search]': search,
+  '[data-hold]': holdDown,
   '[data-breathe]': button => button.addEventListener('click', () => breathe(button)),
   '[data-share]': button => { button.hidden = !navigator.share; },
   '[data-send]': select => select.addEventListener('change', () => select.form.requestSubmit()),

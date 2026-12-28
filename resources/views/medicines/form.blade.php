@@ -86,10 +86,11 @@
             <form method="post" action="{{ route('medicine.stop', [$person, $medicine]) }}">@csrf<button class="btn line wide"><x-icon name="pause"/>{{ __('Stop this medicine') }}</button></form>
             <details class="more">
                 <summary class="bad">{{ __('Remove with its history') }}</summary>
-                <form class="stack tight" method="post" action="{{ route('medicine.destroy', [$person, $medicine]) }}">
+                <form class="stack tight" method="post" action="{{ route('medicine.destroy', [$person, $medicine]) }}" data-ask="{{ __('Remove :name and all its old days?', ['name' => $medicine->name]) }}">
                     @csrf @method('delete')
                     <p>{{ __('Only for a medicine that was added by mistake. If it is finished, use the button above, then the old days stay correct.') }}</p>
-                    <button class="btn red">{{ __('Remove :name', ['name' => $medicine->name]) }}</button>
+                    <button class="btn red" data-hold>{{ __('Remove :name', ['name' => $medicine->name]) }}</button>
+                    <p class="hint needs-js">{{ __('To delete, press and hold the button until it is full.') }}</p>
                 </form>
             </details>
         @endunless

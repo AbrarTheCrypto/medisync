@@ -10,6 +10,9 @@
                 <x-topics :topics="$groups[$group]"/>
             </section>
         @endforeach
-        <p class="empty" data-nothing hidden>{{ __('Nothing found. Call 16263, the health line of the government. In an emergency call 999.') }}</p>
+        <div class="empty" data-nothing hidden>
+            <p>{{ __('Nothing found. Call 16263, the health line of the government. In an emergency call 999.') }}</p>
+            <a class="btn" href="tel:16263"><x-icon name="phone"/>{{ num(16263) }}</a>
+        </div>
     </div>
 </x-open>

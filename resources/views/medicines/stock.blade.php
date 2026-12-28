@@ -17,7 +17,7 @@
 
         @if ($stock->isEmpty())
             <div class="empty">
-                <x-icon name="package-plus"/>
+                @include('doodles.stock')
                 <h2>{{ __('No medicines yet') }}</h2>
                 <p>{{ __('Add the medicines first. Then this page says until when the tablets last and what to buy.') }}</p>
                 @if ($can)<a class="btn" href="{{ route('prescription', $person) }}">{{ __('Photo of a prescription') }}</a>@endif

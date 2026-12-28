@@ -8,7 +8,7 @@
             <x-title :text="__('Correct a reading')" :back="route('records', [$person, 'type' => $type])" :label="__('Correct a reading')"/>
         @endif
 
-        @if ($new)<nav class="pick spread" aria-label="{{ __('What to write') }}">
+        @if ($new)<nav class="pick spread" data-glide="write" aria-label="{{ __('What to write') }}">
             @foreach (['bp' => __('Pressure'), 'sugar' => __('Sugar'), 'weight' => __('Weight'), 'symptom' => __('Symptoms')] as $key => $name)
                 <a href="{{ route('reading.create', [$person, 'type' => $key]) }}" @if ($key === $type) aria-current="page" @endif>{{ $name }}</a>
             @endforeach

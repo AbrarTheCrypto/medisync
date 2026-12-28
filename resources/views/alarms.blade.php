@@ -11,7 +11,7 @@
                 <x-reminders class="again"/>
 
                 @if ($alarms->isEmpty())
-                    <div class="empty"><x-icon name="alarm-clock"/><h2>{{ __('No medicines yet') }}</h2><p>{{ __('Add a medicine first. Its times show up here.') }}</p>
+                    <div class="empty">@include('doodles.alarms')<h2>{{ __('No medicines yet') }}</h2><p>{{ __('Add a medicine first. Its times show up here.') }}</p>
                         @if ($can)<a class="btn" href="{{ route('medicine.create', $person) }}">{{ __('Add a medicine') }}</a>@endif</div>
                 @endif
 

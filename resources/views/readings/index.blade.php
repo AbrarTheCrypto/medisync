@@ -10,17 +10,17 @@
         </x-title>
 
         <div class="filters">
-            <nav class="pick" aria-label="{{ __('What to show') }}">
+            <nav class="pick" data-glide="records" aria-label="{{ __('What to show') }}">
                 @foreach ($names as $key => $name)<a href="{{ route('records', [$person, 'type' => $key, 'days' => $days]) }}" @if ($key === $type) aria-current="page" @endif>{{ $name }}</a>@endforeach
             </nav>
-            <nav class="pick" aria-label="{{ __('How many days') }}">
+            <nav class="pick" data-glide="days" aria-label="{{ __('How many days') }}">
                 @foreach ([7, 30, 90] as $n)<a href="{{ route('records', [$person, 'type' => $type, 'days' => $n]) }}" @if ($n === $days) aria-current="page" @endif>{{ __(':n days', ['n' => num($n)]) }}</a>@endforeach
             </nav>
         </div>
 
         @if ($readings->isEmpty())
             <div class="empty">
-                <x-ring :parts="['wait', 'wait', 'wait', 'wait']"/>
+                @include('doodles.records')
                 <h2>{{ __('Nothing here yet') }}</h2>
                 <p>{{ __('Readings of the last :n days show up here as a chart and a list.', ['n' => num($days)]) }}</p>
                 @if ($can)<a class="btn" href="{{ route('reading.create', [$person, 'type' => $type]) }}">{{ __('Write the first one') }}</a>@endif
