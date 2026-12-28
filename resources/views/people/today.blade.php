@@ -57,7 +57,7 @@
                         <x-result :person="$person" :reading="$pressure"/>
                         <x-bp-chart :person="$person" :readings="$pressures" :days="7" small/>
                     @else
-                        <p class="soft">{{ __('No reading yet. Sit quietly for five minutes, then measure.') }}</p>
+                        <div class="row">@include('doodles.sit')<p class="soft">{{ __('No reading yet. Sit quietly for five minutes, then measure.') }}</p></div>
                     @endif
                 </section>
 

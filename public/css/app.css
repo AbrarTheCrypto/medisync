@@ -107,6 +107,11 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .bar .menu.right { left: auto; right: 14px; width: 250px; }
 @supports (position-anchor: auto) { .bar .menu { position-anchor: auto; top: anchor(bottom, 66px); margin-top: 6px; } }   /* right below its button */
 .menu::backdrop { background: rgb(15 18 40 / .35); }
+/* A menu grows from the button that opened it. js/app.js tells the box in the middle of the page where that button is. */
+.menu { transform-origin: 0 0; transition: opacity .15s, scale .22s cubic-bezier(.2, 1.1, .4, 1), display .22s allow-discrete, overlay .22s allow-discrete; }
+.menu.right { transform-origin: 100% 0; } .menu.ask { transform-origin: 50% 50%; }
+.menu:not(:popover-open, [open]) { opacity: 0; scale: .9; }
+@starting-style { .menu:is(:popover-open, [open]) { opacity: 0; scale: .9; } }
 .menu.ask { inset: 0; width: min(400px, calc(100vw - 32px)); height: max-content; margin: auto; padding: 22px; }
 .menu.ask h3 { margin-bottom: 14px; }
 .menu hr { margin: 8px 6px; border: 0; border-top: 1px solid var(--line); }
@@ -171,6 +176,21 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .btn.wide { width: 100%; }
 .btn.slim { min-height: 44px; padding: 4px 14px; font-size: .96rem; }
 .busy .btn, .busy button { opacity: .6; pointer-events: none; }
+
+/* Slow internet (work in js/app.js). The pressed button becomes a bar, and a line runs at the top while the next page is on its way.
+   Both wait a moment, so a fast answer shows nothing. Without movement the button stays pale. */
+@media (prefers-reduced-motion: no-preference) {
+  .busy .btn.working { position: relative; overflow: hidden; opacity: 1; animation: to-bar .3s .35s both; }
+  .btn.working::after { content: ""; position: absolute; inset: 0; background: var(--key); animation: run 1.3s .5s ease-in-out infinite both; }
+  .leaving body::after { content: ""; position: fixed; z-index: 90; inset: env(safe-area-inset-top) 0 auto; height: 4px; background: var(--sun); animation: run 1.3s .5s ease-in-out infinite both; }
+}
+@keyframes to-bar { from { clip-path: inset(0 round 14px); } to { clip-path: inset(calc(50% - 5px) 0 round 5px); border-color: var(--key-soft); background: var(--key-soft); color: transparent; } }
+@keyframes run { from { transform: translateX(-101%); } to { transform: translateX(101%); } }
+
+/* What deletes for ever is held down until it is full. Whoever lets go early has changed nothing, and it drains. */
+.js [data-hold] { position: relative; z-index: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-hold]::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #5c0d08; transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+[data-hold].held::before { transform: none; transition: transform 1s linear; }
 .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .round { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); }
@@ -243,6 +263,12 @@ legend { margin-bottom: 8px; }
 .empty > .icon { width: 54px; height: 54px; color: var(--soft); }
 .empty p { max-width: 44ch; color: var(--soft); }
 .lonely { margin: 60px 0; }
+
+/* The drawings of empty and broken pages (views/doodles). All have one scale and grow with the letters. The paper has the colour of the page. */
+.doodle { flex: none; max-width: 100%; height: auto; fill: none; color: var(--key); --paper: var(--panel); }
+[data-theme="dark"] .doodle { color: var(--ink); }
+.empty:has(.doodle) { padding-top: 26px; } .empty .doodle { font-size: .82em; } .lonely .doodle { font-size: 1.1em; } .row > .doodle { font-size: .7em; }
+.no-net { display: flex; gap: 14px; } .no-net .title { flex: 1; } .no-net .doodle { align-self: center; font-size: .8em; }
 
 .more { border-top: 1px solid var(--line); }
 .more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; font-weight: 600; cursor: pointer; list-style: none; }
@@ -433,6 +459,11 @@ html[lang="bn"] .steps li::before { content: counter(step, bengali); }
 .pick :is([aria-current], [aria-pressed="true"]) { background: var(--ground); box-shadow: 0 1px 4px rgb(20 24 58 / .2); }
 [data-theme="dark"] .pick :is([aria-current], [aria-pressed="true"]) { background: var(--key-soft); }
 .pick form { display: contents; }
+/* The field under the chosen word glides to the next word, also when that is another page. Every row needs a name of its own. */
+[data-glide="records"] [aria-current] { view-transition-name: records; } [data-glide="days"] [aria-current] { view-transition-name: days; }
+[data-glide="medicines"] [aria-current] { view-transition-name: medicines; } [data-glide="write"] [aria-current] { view-transition-name: write; }
+.day-turns [data-glide] [aria-current] { view-transition-name: none; }
+::view-transition-group(records), ::view-transition-group(days), ::view-transition-group(medicines), ::view-transition-group(write) { animation-duration: .32s; animation-timing-function: cubic-bezier(.3, 1.2, .5, 1); }
 .pick.spread { margin-bottom: 18px; } .pick.spread a { flex: 1; padding: 0 3px; }
 .filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
 @media (max-width: 640px) { .filters .pick:first-child { width: 100%; } .filters .pick:first-child a { padding: 0 3px; } }

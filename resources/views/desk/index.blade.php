@@ -46,7 +46,7 @@
                                 <x-icon name="chevron-right"/>
                             </li>
                         @empty
-                            <li class="soft">{{ __('Nobody is waiting. Good work.') }}</li>
+                            <li class="empty">@include('doodles.rest')<p>{{ __('Nobody is waiting. Good work.') }}</p></li>
                         @endforelse
                     </ul>
                 </section>

@@ -13,7 +13,7 @@
     <div class="cols">
         <div class="stack">
             @if ($pending->isEmpty() && $complaints->isEmpty())
-                <p>{{ __('Nothing is waiting. All papers and complaints are decided.') }}</p>
+                <div class="empty">@include('doodles.rest')<p>{{ __('Nothing is waiting. All papers and complaints are decided.') }}</p></div>
             @endif
 
             @if ($pending->isNotEmpty())

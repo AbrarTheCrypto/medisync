@@ -13,7 +13,7 @@
 
         @if ($active->isEmpty())
             <div class="empty">
-                <x-ring :parts="['wait', 'wait', 'wait', 'wait']"/>
+                @include('doodles.medicines')
                 <h2>{{ __('No medicines yet') }}</h2>
                 <p>{{ __('Write a medicine the way it is on the prescription, like 1+0+1. Every dose fills a part of the ring.') }}</p>
             </div>

@@ -97,7 +97,7 @@ Arif writes the pressure 186/124 of his father:
 | `app/Http/Middleware` | language, roles, safety headers, blocking, clean input |
 | `resources/steps.php` | what to do after a pressure or a sugar, for every group, in both languages |
 | `resources/first-aid` | one file for each first aid topic |
-| `resources/views` | all pages, written in Blade |
+| `resources/views` | all pages, written in Blade. `doodles` has the drawings of empty and broken pages |
 | `public` | `css/app.css`, `js/app.js` for the pages, `js/remind.js` and `sw.js` for reminders and offline, `js/theme.js` for dark mode, `js/sky.js` for the sky over the river |
 | `database/migrations` | the tables |
 | `lang` | the Bangla texts, and the messages of the forms in both languages |
@@ -181,6 +181,6 @@ GitHub runs them again after every push and every Monday (`.github/workflows/che
 
 ## Licences
 
-Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1). The G on the log in button is the official icon of Google and belongs to Google.
+Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1). The G on the log in button is the official icon of Google and belongs to Google. The drawings in `resources/views/doodles` are from 99doodle (https://99doodle.com) under its free licence: they belong to 99doodle, may be used on this site, and may not be passed on as drawings of their own.
 
 Made with Unique Labs, https://www.uniquelabs.org.
