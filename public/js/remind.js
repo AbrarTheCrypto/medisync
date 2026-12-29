@@ -22,4 +22,4 @@ async function remindThisPhone(key) {
   }
 }
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js?' + document.documentElement.lang);

@@ -4,13 +4,15 @@ namespace App\Mail;
 
 use App\Support\SignUp;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Support\Str;
 
 /** All mails of the app. They look the same: a title, some lines, and a code or a button (resources/views/mail/letter.blade.php). */
 class Letter extends Mailable
 {
-    public function __construct(public string $title, public array $lines, public ?string $code = null, public array $button = []) {}
+    public function __construct(public string $title, public array $lines, public ?string $code = null, public array $button = [], private ?string $answerTo = null) {}
 
     /** The code that opens a new account */
     public static function code(string $code): self
@@ -47,9 +49,21 @@ class Letter extends Mailable
         ], button: [__('Open the app'), route('app')]);
     }
 
+    /** "Write to us": it goes to the people who run the site, and "answer" in their mail program leads to whoever wrote it. */
+    public static function question(string $email, string $text, bool $proven): self
+    {
+        return new self(config('app.name').' #'.Str::upper(Str::random(5)).': '.Str::limit(Str::squish($text), 50), [
+            $text,
+            __('From: :email', ['email' => $email]).'. '.($proven ? __('This address is proven.') : __('Nobody has checked if this address is right, so send nothing private.')),
+        ], answerTo: $email);
+    }
+
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->code ? $this->code.' '.$this->title : $this->title);      // the code can be read without opening the mail
+        return new Envelope(
+            replyTo: $this->answerTo ? [new Address($this->answerTo)] : [],
+            subject: $this->code ? $this->code.' '.$this->title : $this->title,       // the code can be read without opening the mail
+        );
     }
 
     public function content(): Content

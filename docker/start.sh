@@ -16,6 +16,11 @@ mkdir -p "$VIEW_COMPILED_PATH"
 
 # With the key of a mail service the app sends real mails. Without it the mails are thrown away, and the pages say so.
 if [ -n "${MAIL_PASSWORD:-}" ]; then export MAIL_MAILER=smtp; else export MAIL_MAILER=array; fi
+export MAIL_PORT=465 MAIL_SCHEME=smtps
+case "${MAIL_USERNAME:-}" in
+  *@[Gg]mail.com) export MAIL_HOST=smtp.gmail.com MAIL_FROM_ADDRESS="$MAIL_USERNAME"; MAIL_PASSWORD=$(printf %s "$MAIL_PASSWORD" | tr -d ' '); export MAIL_PASSWORD ;;     # Google shows the password with spaces
+  *) export MAIL_HOST="${MAIL_HOST:-smtp.resend.com}" MAIL_FROM_ADDRESS="${MAIL_FROM_ADDRESS:-no-reply@${APP_URL#https://}}" ;;
+esac
 
 php artisan migrate --force
 php artisan optimize

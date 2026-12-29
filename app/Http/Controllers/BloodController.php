@@ -60,6 +60,11 @@ class BloodController extends Controller
         DB::transaction(function () use ($request, $data) {
             $user = $request->user();
             User::whereKey($user->id)->touch();              // two taps at the same moment: the second one waits and then counts the first
+
+            if ($this->justSaved($user->bloodRequests()->open(), $data)) {
+                return;
+            }
+
             $error = match (true) {
                 $user->bloodRequests()->open()->count() >= BloodBank::OPEN => __('Three open requests are enough. Close one first.'),
                 $user->bloodRequests()->where('created_at', '>', now()->subDay())->count() >= BloodBank::A_DAY => __('Five requests in one day are enough. Try again tomorrow.'),

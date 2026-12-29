@@ -18,17 +18,23 @@ class EmergencyController extends Controller
 
     public function store(Request $request, Person $person)
     {
-        if ($person->contacts()->count() >= 6) {
-            return back()->withErrors(['name' => __('Six numbers are enough. Remove one first.')]);
-        }
-
-        $person->contacts()->create($request->validate([
+        $contact = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'relation' => ['nullable', 'string', 'max:30'],
             'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{2,18}$/'],
-        ]));
+        ]);
 
-        return back()->with('done', __('Number saved'));
+        return $person->oneAtATime(function () use ($person, $contact) {
+            $same = $person->contacts()->firstWhere('phone', $contact['phone']);       // the same number again: only the name may be a new one
+
+            if (! $same && $person->contacts()->count() >= 6) {
+                return back()->withErrors(['name' => __('Six numbers are enough. Remove one first.')]);
+            }
+
+            $same ? $same->update($contact) : $person->contacts()->create($contact);
+
+            return back()->with('done', __('Number saved'));
+        });
     }
 
     public function destroy(Person $person, Contact $contact)

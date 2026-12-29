@@ -17,6 +17,9 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'google_id'];
 
+    /** The end of the address of somebody who uses the app without an account (Support/Guest). No mail can go there. */
+    public const GUEST = '@guest.invalid';
+
     protected function casts(): array
     {
         return ['password' => 'hashed', 'easy' => 'boolean', 'blocked_at' => 'datetime', 'seen_on' => 'date', 'email_verified_at' => 'datetime'];
@@ -26,6 +29,17 @@ class User extends Authenticatable
     public function setEmailAttribute(string $email): void
     {
         $this->attributes['email'] = mb_strtolower($email);
+    }
+
+    public function isGuest(): bool
+    {
+        return str_ends_with($this->email, self::GUEST);
+    }
+
+    /** May this account reach other people? Its address has to be proven, by a code or by Google. Without a mail service nobody can prove one. */
+    public function isKnown(): bool
+    {
+        return ! $this->isGuest() && ($this->email_verified_at || $this->demo_room || ! Post::works());
     }
 
     /** Laravel calls this for "forgot password". */
@@ -56,10 +70,10 @@ class User extends Authenticatable
         return $this->hasMany(Device::class);
     }
 
-    /** The accounts of families and doctors that this admin may see and block. Never another admin, and in a demo room only its own people. */
+    /** The accounts of families and doctors that this admin may see and block. Never another admin or a guest, and in a demo room only its own people. */
     public static function visibleTo(User $admin): Builder
     {
-        return self::where('demo_room', $admin->demo_room)->where('role', '!=', 'admin');
+        return self::where('demo_room', $admin->demo_room)->where('role', '!=', 'admin')->where('email', 'not like', '%'.self::GUEST);
     }
 
     /** a***@example.com: enough to recognise an address, too little to write to it. */

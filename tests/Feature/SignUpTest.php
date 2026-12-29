@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Mail\Letter;
 use App\Models\User;
+use App\Support\SignUp;
+use App\Support\SystemCheck;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Mockery;
 use Tests\TestCase;
 
 /** With a mail server a new account opens only with the code from the mail. */
@@ -75,6 +78,18 @@ class SignUpTest extends TestCase
         $this->type($this->newestCode())->assertRedirect(route('app'));
     }
 
+    /** A program sends all its guesses at the same moment. Then every request has loaded the session before the first one has counted. */
+    public function test_guesses_at_the_same_moment_are_counted_too(): void
+    {
+        $this->register();
+        $loaded = session('sign-up');
+
+        foreach (['000000', '000001', '000002', '000003', '000004', $this->newestCode()] as $guess) {
+            session(['sign-up' => $loaded]);
+            $this->assertNull(SignUp::user($guess));
+        }
+    }
+
     public function test_a_code_works_for_fifteen_minutes_and_only_for_the_visitor_who_asked(): void
     {
         $this->register();
@@ -115,6 +130,14 @@ class SignUpTest extends TestCase
         $this->register()->assertSessionHasNoErrors();
     }
 
+    public function test_the_last_code_stays_good_when_no_new_mail_can_leave(): void
+    {
+        $this->register();
+        collect(range(1, 4))->each(fn () => $this->post(route('register.again'))->assertSessionHasNoErrors());
+        $this->post(route('register.again'))->assertSessionHasErrors('limit');
+        $this->type($this->newestCode())->assertRedirect(route('app'));
+    }
+
     /** The mail service sends 100 mails a day for free. */
     public function test_after_95_mails_on_one_day_none_leaves(): void
     {
@@ -125,10 +148,28 @@ class SignUpTest extends TestCase
         Mail::assertSentCount(95);
     }
 
+    /** Otherwise one visitor could use up the mails, and nobody else could sign up on that day. */
+    public function test_one_address_never_gets_more_than_half_of_them(): void
+    {
+        foreach (['12:00', '13:01'] as $hour => $clock) {
+            $this->clockIs($clock);
+            collect(range(1, 40))->each(fn ($n) => $this->register(['email' => "a$hour.$n@example.com"]));
+        }
+        Mail::assertSentCount(47);
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])->register(['email' => 'b@example.com'])->assertSessionHasNoErrors();
+    }
+
     public function test_the_page_says_so_when_the_mail_server_does_not_answer(): void
     {
-        Mail::shouldReceive('to')->andThrow(new \RuntimeException('no answer'));
+        Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('no answer'));
         $this->register()->assertSessionHasErrors('limit');
         $this->assertGuest();
+
+        // The admin sees it, until the next mail leaves.
+        $mail = fn () => collect(SystemCheck::for($this->user('admin')))->firstWhere('name', 'Email')->ok;
+        $this->assertFalse($mail());
+        Mail::shouldReceive('to')->once()->andReturn(Mockery::mock(['send' => null]));
+        $this->register()->assertSessionHasNoErrors();
+        $this->assertTrue($mail());
     }
 }

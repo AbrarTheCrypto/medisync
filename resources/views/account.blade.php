@@ -68,8 +68,12 @@
                 </form>
                 @if ($user->demo_room)
                     <p class="note"><x-icon name="info"/><span>{{ __('This is a practice account. It has no password and is deleted after a day.') }}</span></p>
+                @elseif ($user->isGuest())
+                    <x-needs-account>{{ __('You are here without an account. What you write is deleted after a day.') }}</x-needs-account>
+                    <form method="post" action="{{ route('logout') }}" data-ask="{{ __('Delete everything you have written and leave?') }}">@csrf<button class="link bad"><x-icon name="trash-2"/>{{ __('Delete and leave') }}</button></form>
                 @else
                     <p class="soft">{{ __('Email') }}: {{ $user->email }}@if ($user->google_id)<br>{{ __('Connected with Google') }}@endif</p>
+                    @unless ($user->isKnown())<x-needs-account>{{ __('Nobody has shown yet that this address is yours.') }}</x-needs-account>@endunless
                     @if ($user->password)<details class="more" @if ($errors->hasAny(['current_password', 'password'])) open @endif>
                         <summary>{{ __('Change the password') }}</summary>
                         <form class="stack tight" method="post" action="{{ route('account.password') }}">

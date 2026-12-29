@@ -96,12 +96,18 @@ class Medicine extends Model
     }
 
     /** The short form that is on every prescription: 1+0+1, or 1+0+1+1 when there is an evening dose. */
-    public function dose(): string
+    public function tablets(): string
     {
         $parts = $this->evening > 0
             ? [$this->morning, $this->noon, $this->evening, $this->night]
             : [$this->morning, $this->noon, $this->night];
 
-        return implode('+', array_map('units', $parts)).($this->every > 1 ? ', '.__('every.'.$this->every) : '');
+        return implode('+', array_map('units', $parts));
+    }
+
+    /** Together with the rhythm: 0+1+0, once a week */
+    public function dose(): string
+    {
+        return $this->tablets().($this->every > 1 ? ', '.__('every.'.$this->every) : '');
     }
 }

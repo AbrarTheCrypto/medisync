@@ -32,7 +32,7 @@
         <div class="foot">
             <div class="row"><x-switches round/></div>
             <a href="{{ route('account') }}"><x-icon name="settings"/>{{ __('Settings') }}</a>
-            <form method="post" action="{{ route('logout') }}">@csrf<button><x-icon name="log-out"/>{{ __('Log out') }}</button></form>
+            <x-leave/>
         </div>
     </aside>
 
@@ -50,7 +50,7 @@
                 @endforeach
                 <hr>
                 <a class="item" href="{{ route('account') }}"><x-icon name="settings"/>{{ __('Settings') }}</a>
-                <form method="post" action="{{ route('logout') }}">@csrf<button class="item"><x-icon name="log-out"/>{{ __('Log out') }}</button></form>
+                <x-leave class="item"/>
             </div>
             <button class="round day" type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Dark mode') }}"><x-icon name="moon"/><x-icon name="sun"/></button>
             @if ($current)<a class="sos" href="{{ route('emergency', $current) }}"><x-icon name="phone"/>{{ isBangla() ? 'জরুরি' : 'SOS' }}</a>@endif
@@ -72,4 +72,5 @@
             @endforeach
         </nav>
     @endif
+    @if ($user->isGuest() && ! request()->routeIs('emergency', 'reading.*'))<x-join/>@endif       {{-- never in the middle of a measurement or an emergency --}}
 </x-html>

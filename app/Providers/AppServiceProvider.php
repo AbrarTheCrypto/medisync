@@ -47,7 +47,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('web', fn (Request $request) => match (true) {
             ! $request->user() => $request->isMethod('get') ? Limit::none() : Limit::perMinute(600)->by('write:'.$address($request)),
             $request->isMethod('get') => Limit::perMinute(200)->by('all:'.$who($request)),
-            default => [Limit::perMinute(60)->by('write:'.$who($request)), Limit::perDay(1500)->by('day:'.$who($request))],
+            default => [
+                Limit::perMinute(60)->by('write:'.$who($request)),
+                Limit::perDay(1500)->by('day:'.$who($request)),
+                // Without an account it is easy to come as somebody new, so guests of one address are also counted together.
+                ...($request->user()->isGuest() ? [Limit::perDay(10000)->by('guests:'.$address($request))] : []),
+            ],
         });
 
         RateLimiter::for('login', fn (Request $request) => [
@@ -56,6 +61,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(100)->by('login:'.$address($request)),   // guessing many accounts from one address
         ]);
 
+        RateLimiter::for('start', fn (Request $request) => [                     // use the app without an account: a whole class can do it at once
+            Limit::perHour(120)->by('start:'.$address($request)),
+            Limit::perDay(300)->by('start day:'.$address($request)),
+        ]);
+        RateLimiter::for('key', fn (Request $request) => Limit::perMinutes(5, 5)->by('key:'.($request->session()->get('half')['id'] ?? $who($request))));      // the code from the phone of the admin
         RateLimiter::for('register', fn (Request $request) => Limit::perDay(300)->by('register:'.$address($request)));
         RateLimiter::for('code', fn (Request $request) => Limit::perMinute(10)->by('code:'.$request->session()->getId()));      // SignUp counts the wrong tries
         RateLimiter::for('email', fn (Request $request) => [
@@ -67,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
             : Limit::perHour(400)->by('demo:'.$address($request)));                 // a new room
         RateLimiter::for('upload', fn (Request $request) => Limit::perHour(10)->by('upload:'.$who($request)));
         RateLimiter::for('scan', fn (Request $request) => [                                            // reading a photo needs a whole processor for some seconds
-            Limit::perHour(20)->by('scan:'.$who($request)),
+            Limit::perHour($request->user()->isGuest() ? 5 : 20)->by('scan:'.$who($request)),
             Limit::perMinute(10)->by('scan:'.$address($request)),
         ]);
         RateLimiter::for('invite', fn (Request $request) => Limit::perHour(20)->by('invite:'.$who($request)));

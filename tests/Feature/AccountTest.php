@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\Letter;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 /** Register, log in, a new password and "delete my account". */
@@ -81,6 +82,7 @@ class AccountTest extends TestCase
 
         $this->assertSame($answers[0], $answers[1]);
         Mail::assertSentCount(1);
+        Sleep::assertSlept(fn ($time) => $time->totalSeconds > 2.5, 2);          // sending a mail takes a second or two, so "nobody" waits as long
     }
 
     public function test_a_forgotten_password_can_be_set_again_once_and_within_an_hour(): void
@@ -174,6 +176,7 @@ class AccountTest extends TestCase
     public function test_a_form_without_its_secret_token_is_refused(): void
     {
         $this->app['env'] = 'local';                         // the check is switched off while testing
-        $this->register()->assertStatus(419);
+        $this->register()->assertSessionHasErrors('limit');
+        $this->assertDatabaseCount('users', 1);
     }
 }

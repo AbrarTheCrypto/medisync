@@ -115,7 +115,9 @@ class SampleDoctorTest extends TestCase
     {
         SampleFamily::for($this->person->owner);
         $father = $this->person->owner->people()->where('relation', 'Father')->first();
-        $this->assertSame('Dr. Farhana Islam', $father->checkups()->first()->doctorName());
+        $question = $father->checkups()->sole();
+        $this->assertSame('Dr. Farhana Islam', $question->doctorName());
+        $this->assertTrue($question->created_at < $question->seen_at && $question->seen_at < $question->answered_at);
         $this->get(route('checkups', $father))->assertSee(['Dr. Nusrat Jahan', 'Diabetes, Palash Clinic (demo), Sylhet', route('checkup.create', [$father, SampleDoctors::of('Diabetes')])], false);
         $this->get(route('checkup.create', [$father, SampleDoctors::of('Heart')]))->assertOk()->assertSee('no person reads the question');
         $this->assertStringStartsWith('The last pressure is', $this->ask('Heart', 'Is the medicine working well?', $father)->advice);

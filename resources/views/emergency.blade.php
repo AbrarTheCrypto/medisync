@@ -64,7 +64,9 @@
                         <div data-qr="{{ route('card', $person->card_code) }}" class="qr" role="img" aria-label="{{ __('Code to scan') }}"></div>
                         <a class="btn slim" href="{{ route('card', $person->card_code) }}" target="_blank" rel="noopener"><x-icon name="eye"/>{{ __('See the card') }}</a>
                     @endif
-                    @if ($me->can('own', $person))
+                    @if ($me->can('own', $person) && ! $me->isKnown())
+                        <x-needs-account/>
+                    @elseif ($me->can('own', $person))
                         <div class="row wrap">
                             @foreach ($person->card_code ? [[0, __('Turn off')], [1, __('New code')]] : [[1, __('Turn the card on')]] as [$on, $label])
                                 <form method="post" action="{{ route('card.toggle', $person) }}">@csrf<input type="hidden" name="on" value="{{ $on }}"><button class="btn line slim">{{ $label }}</button></form>

@@ -16,16 +16,19 @@
         </nav>
     </header>
     <main id="main" tabindex="-1">{{ $slot }}</main>
-    <footer class="foot-note">
-        <nav class="row wrap" aria-label="{{ __('More pages') }}">
-            <a href="{{ route('first-aid') }}">{{ __('First aid') }}</a>
-            <a href="{{ route('blood') }}">{{ __('Blood bank') }}</a>
-            <a href="{{ route('rules') }}">{{ __('Rules and sources') }}</a>
-            <a href="{{ route('rules') }}#privacy">{{ __('Privacy') }}</a>
-            @guest<a href="{{ route('register') }}">{{ __('Open an account') }}</a>@endguest
-        </nav>
-        <p>{{ __('It helps to keep records and does not replace a doctor. In an emergency call 999.') }}<br>
-            {{ __('A Software Development III project (CSE 3292) at Northern University Bangladesh.') }}</p>
+    <footer>
+        <div class="foot-note">
+            <nav class="row wrap" aria-label="{{ __('More pages') }}">
+                <a href="{{ route('first-aid') }}">{{ __('First aid') }}</a>
+                <a href="{{ route('blood') }}">{{ __('Blood bank') }}</a>
+                <a href="{{ route('rules') }}">{{ __('Rules and sources') }}</a>
+                <a href="{{ route('rules') }}#privacy">{{ __('Privacy') }}</a>
+                @if (App\Http\Controllers\ContactController::open())<a href="{{ route('contact') }}">{{ __('Write to us') }}</a>@endif
+                @guest<a href="{{ route('register') }}">{{ __('Open an account') }}</a>@endguest
+            </nav>
+            <p>{{ __('It helps to keep records and does not replace a doctor. In an emergency call 999.') }}<br>
+                {{ __('A Software Development III project (CSE 3292) at Northern University Bangladesh.') }}</p>
+        </div>
+        <x-maker tag="div"/>
     </footer>
-    <x-maker/>
 </x-html>

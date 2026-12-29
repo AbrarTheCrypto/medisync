@@ -14,6 +14,7 @@ It opens in Bangla, can be switched to English, and has its own layout for phone
 | Part | In one or two sentences |
 |---|---|
 | Today | A village by a river under the sky of this hour, with the medicine times on the way of the sun. One tap marks a medicine as taken, the tablets at home get less, and a part of the ring of the day fills. In dark mode the sun goes down and the moon comes up. |
+| Use it at once | One tap on the first page opens the app, without an account. After two minutes, or when two things of your own are written, the app offers an account. Everything written until then comes along, also into an account that exists already. |
 | Accounts | Continue with Google, or with an email address and a password. Then a code with six digits comes by mail, and the account opens when it is typed. |
 | Pressure and sugar | Every number gets an answer: its group, the steps for this minute, what helps at home, what not to do, and the signs that mean 999. A high pressure or a low sugar starts a countdown to the second measurement. |
 | Reminders | The phone gets a message at medicine time and when it is time to measure again, also when the app is closed. Clock and calendar alarms with a name work too. |
@@ -57,7 +58,7 @@ On your own computer the log in page has four buttons: son, father, doctor and a
 
 On a live site these buttons are off, there everybody opens an account. For a presentation `DEMO_ROOMS=true` turns them on.
 
-Nobody can register as an admin. The only way is `php artisan admin:create you@example.com`.
+Nobody can register as an admin. The only way is `php artisan admin:create you@example.com`. On the live site the first log in of an admin connects an app for codes on the phone (like Google Authenticator), and from then on every log in asks for its code. A lost phone: `php artisan admin:key you@example.com`.
 
 ## The sample doctors
 
@@ -70,7 +71,10 @@ When real doctors are there, set `SAMPLE_DOCTORS=false` and start the site again
 Both are off until their keys are in `.env`. Without them accounts open with an email address and a password only.
 
 1. Google: make a client of the type Web application at https://console.cloud.google.com/auth/clients, with the redirect address `APP_URL/auth/google/callback`. Put its two keys into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-2. Mails: any mail service with SMTP. We use https://resend.com. Put `MAIL_MAILER=smtp` and the key into `MAIL_PASSWORD`, and an address of your own domain into `MAIL_FROM_ADDRESS`.
+2. Mails: any mail service with SMTP. With Docker two lines are enough: for Gmail the address in `MAIL_USERNAME` and an app password in `MAIL_PASSWORD`, for https://resend.com only its key in `MAIL_PASSWORD`. Without Docker also set `MAIL_MAILER=smtp`, `MAIL_HOST` and `MAIL_FROM_ADDRESS`.
+3. `SUPPORT_EMAIL` is the address that gets the messages from the page Write to us.
+
+An account from the time before the mail service has no proven address. It still works, but before it reaches other people (invitations, blood, doctors, reminders) it gets a code.
 
 `GoogleController.php` has the three steps of Google in 120 lines without a package. `SignUp.php` keeps a new account in the session until the code is right. `Post.php` counts every mail, so nobody can fill a mailbox.
 
@@ -144,6 +148,8 @@ All rules and their main sources are also on the page `/rules`.
 | Every page about a person asks for one of three rights: view, manage or own | `PersonPolicy.php`, `Person::levelFor` |
 | Members, doctors and the admin can open only their own part | `Middleware/Role.php` |
 | Passwords are bcrypt hashes. A new password logs out all other devices | `AuthController.php`, `bootstrap/app.php` |
+| The admin needs his password and a code from his phone, and every code works once | `SecondKey.php`, `KeyController.php` |
+| Somebody without an account can use the app, but reaches nobody else. What he wrote is deleted a day after his last visit | `Guest.php`, `Middleware/Known.php` |
 | An account opens only when the email address is proven, by a code from a mail or by Google | `SignUp.php`, `GoogleController.php` |
 | Nobody finds out who has an account, and nobody can make the site send a flood of mails | `SignUp.php`, `Post.php` |
 | Limits against guessing, and a lock of 30 minutes for whoever keeps hitting them | `AppServiceProvider.php`, `Middleware/BlockAbusers.php` |
@@ -181,6 +187,6 @@ GitHub runs them again after every push and every Monday (`.github/workflows/che
 
 ## Licences
 
-Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1). The G on the log in button is the official icon of Google and belongs to Google.
+Our own code is under the MIT licence. Not ours: Laravel (MIT), Lucide icons (ISC), five drawings by 99doodle.com (free licence), QR Code Generator for JavaScript by Kazuhiko Arase (MIT), Baloo Da 2 and Anek Bangla by Ek Type (SIL Open Font License 1.1). The G on the log in button is the official icon of Google and belongs to Google.
 
 Made with Unique Labs, https://www.uniquelabs.org.

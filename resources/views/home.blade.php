@@ -19,8 +19,8 @@
                 @auth
                     <a class="btn big sun" href="{{ auth()->user()->homeUrl() }}">{{ __('Open the app') }}</a>
                 @else
-                    <x-google/>
-                    <a class="btn big sun" href="{{ route('register') }}">{{ config('services.google.id') ? __('Continue with email') : __('Open an account') }}</a>
+                    <x-try-first class="sun" :text="__('Use it now')"/>
+                    <span class="free">{{ __('No account, no app store.') }}<br>{{ __('Just tap.') }}</span>
                 @endauth
             </div>
             <a class="link" href="{{ route('first-aid') }}"><x-icon name="cross"/>{{ __('An emergency? See first aid') }}</a>

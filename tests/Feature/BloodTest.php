@@ -232,8 +232,9 @@ class BloodTest extends TestCase
         $this->post(route('blood.ask'), $this->form())->assertSessionHasErrors('blood_group');
 
         BloodRequest::query()->update(['closed_at' => now()]);
-        collect(range(4, 5))->each(fn () => $this->post(route('blood.ask'), $this->form())->assertSessionHasNoErrors());
-        $this->post(route('blood.ask'), $this->form())->assertSessionHasErrors('blood_group');
+        collect([1, 1, 2, 2])->each(fn ($bags) => $this->post(route('blood.ask'), $this->form(['bags' => $bags]))->assertSessionHasNoErrors());
+        $this->assertDatabaseCount('blood_requests', 5);     // the same one again was only a second tap
+        $this->post(route('blood.ask'), $this->form(['bags' => 3]))->assertSessionHasErrors('blood_group');
         $this->clockIs('2026-12-27 12:01');
         $this->post(route('blood.ask'), $this->form())->assertSessionHasNoErrors();
     }

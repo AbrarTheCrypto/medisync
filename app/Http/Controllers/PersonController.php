@@ -18,6 +18,9 @@ class PersonController extends Controller
 
     public const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
+    /** One account looks after at most this many profiles, so nobody can fill the database with them. */
+    public const MOST = 30;
+
     /** Open the profile that was used last, or ask for the first one. The icon on the phone starts here. */
     public function home(Request $request, string $page = 'today')
     {
@@ -133,11 +136,24 @@ class PersonController extends Controller
 
     public function store(Request $request)
     {
-        $person = new Person($request->validate($this->rules()));
-        $person->created_by = $request->user()->id;
-        $person->owner_id = $person->relation === 'Me' ? $request->user()->id : null;
-        $person->save();
-        $person->log('profile.created');
+        $user = $request->user();
+        $form = $request->validate($this->rules());
+        $person = $this->justSaved($user->people(), $form) ?? new Person($form);
+
+        if (! $person->exists) {
+            // What this account looks after: its own profile, and those it has made for people without an account.
+            $mine = Person::where('is_sample', false)
+                ->where(fn ($q) => $q->where('owner_id', $user->id)->orWhere(fn ($q) => $q->whereNull('owner_id')->where('created_by', $user->id)));
+
+            if ($mine->count() >= self::MOST) {
+                return back()->withInput()->withErrors(['name' => __('That is a lot of profiles already. Remove one before you add another.')]);
+            }
+
+            $person->created_by = $user->id;
+            $person->owner_id = $person->relation === 'Me' ? $user->id : null;
+            $person->save();
+            $person->log('profile.created');
+        }
 
         return redirect()->route('today', $person)->with('done', __('Profile ready'));
     }

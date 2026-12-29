@@ -64,6 +64,10 @@ class PrescriptionTest extends TestCase
         $this->assertSame(['Linatab M 2.5/500', 'Ace XR 665 mg', 'Esoprex 20 mg'], Medicine::orderBy('id')->pluck('name')->all());
         $this->assertSame(['1+0+1', 'after', 7, null], [($ace = Medicine::firstWhere('name', 'Ace XR 665 mg'))->dose(), $ace->food, $ace->courseDays(), $ace->stock]);
         $this->get(route('prescription', $this->person))->assertDontSee('Esoprex');           // the list is gone
+
+        // On a slow line the same list comes twice. Nothing is doubled, and nobody hears about a mistake.
+        $this->put(route('prescription.save', $this->person), ['medicines' => $rows])->assertRedirect(route('medicines', $this->person))->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('medicines', 3);
     }
 
     public function test_nothing_is_saved_when_one_ticked_line_is_wrong(): void

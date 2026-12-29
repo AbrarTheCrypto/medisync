@@ -7,6 +7,7 @@ use App\Models\Reading;
 use App\Support\BloodPressure;
 use App\Support\FirstAid;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
 /**
@@ -52,12 +53,14 @@ class ReadingController extends Controller
         $type = $request->validate(['type' => ['required', 'in:'.implode(',', self::TYPES)]])['type'];
         $data = $this->check($request, $type);
 
-        $reading = $person->readings()->create([
-            ...$data,
-            'type' => $type,
-            'taken_at' => $data['taken_at'] ?? now(),
-            'added_by' => $request->user()->id,
-        ]);
+        $reading = $person->oneAtATime(function () use ($request, $person, $type, $data) {
+            $numbers = ['type' => $type, ...Arr::except($data, 'taken_at')];
+            $at = $data['taken_at'] ?? null;                 // null is "now", and that is some seconds later when it is sent again
+            $sameTime = $person->readings()->where('taken_at', $at ? '=' : '>', $at ?? now()->subMinute());
+
+            return $this->justSaved($sameTime, $numbers)
+                ?? $person->readings()->create([...$numbers, 'taken_at' => $at ?? now(), 'added_by' => $request->user()->id]);
+        });
 
         if ($request->expectsJson()) {
             return response()->json(['reading' => $reading->forApi()], 201);

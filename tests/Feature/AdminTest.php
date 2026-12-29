@@ -175,9 +175,9 @@ class AdminTest extends TestCase
         $this->asGuest()->block($account)->assertRedirect(route('login'));
 
         $this->app['env'] = 'local';                         // the check of the secret token is switched off while testing
-        $this->admin()->block($account)->assertStatus(419);
-        $this->delete(route('admin.unblock', $account))->assertStatus(419);
-        $this->decide('suspended', 'No')->assertStatus(419);
+        $this->admin()->block($account)->assertSessionHasErrors('limit');
+        $this->delete(route('admin.unblock', $account))->assertSessionHasErrors('limit');
+        $this->decide('suspended', 'No')->assertSessionHasErrors('limit');
         $this->assertDatabaseCount('decisions', 0);
     }
 
@@ -364,6 +364,7 @@ class AdminTest extends TestCase
         $page = $this->admin()->get(route('admin.system'))->assertSee('PHP '.PHP_VERSION);
         $this->assertSame([
             'Family accounts' => 1, 'Profiles' => 1, 'Verified doctors' => 1, 'Active in the last 7 days' => 1, 'Phones with reminders' => 1, 'Entries today' => 3,
+            'Tried it without an account, 7 days' => 0, 'Opened an account after that, 7 days' => 0, 'Opened an account at once, 7 days' => 0,
         ], $page->viewData('numbers'));
         $this->assertSame([3, 1, ...array_fill(0, 11, 0), 1], $page->viewData('days')->pluck('entries')->all());
     }
@@ -474,11 +475,12 @@ class AdminTest extends TestCase
     public function test_an_admin_is_made_in_the_terminal(): void
     {
         $make = fn (string $email, string $password) => $this->artisan('admin:create', ['email' => $email])
-            ->expectsQuestion('Name', 'Site admin')->expectsQuestion('Password (8 or more, letters and numbers)', $password);
+            ->expectsQuestion('Name', 'Site admin')->expectsQuestion('Password (12 or more, letters and numbers)', $password);
 
         $make('admin@example.com', 'short')->assertFailed()->run();
-        $make($this->farhana->email, 'secret123')->assertFailed()->run();
-        $make('Admin@Example.com', 'secret123')->assertSuccessful()->run();
-        $this->asGuest()->post(route('login'), ['email' => 'admin@example.com', 'password' => 'secret123'])->assertRedirect(route('admin'));
+        $make('admin@example.com', 'secret12345')->assertFailed()->run();
+        $make($this->farhana->email, 'secret123456')->assertFailed()->run();
+        $make('Admin@Example.com', 'secret123456')->assertSuccessful()->run();
+        $this->asGuest()->post(route('login'), ['email' => 'admin@example.com', 'password' => 'secret123456'])->assertRedirect(route('admin'));
     }
 }

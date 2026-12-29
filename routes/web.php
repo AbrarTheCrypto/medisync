@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSystemController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\AlarmController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodController;
 use App\Http\Controllers\CheckupController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DeskController;
 use App\Http\Controllers\DoseController;
@@ -15,8 +17,10 @@ use App\Http\Controllers\EmergencyController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FirstAidController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\GuestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InviteController;
+use App\Http\Controllers\KeyController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PrescriptionController;
@@ -37,6 +41,9 @@ Route::get('/', [HomeController::class, 'landing'])->name('home');
 Route::get('rules', [HomeController::class, 'rules'])->name('rules');
 Route::get('check', [HomeController::class, 'check'])->name('check');
 Route::post('language/{language}', [HomeController::class, 'language'])->whereIn('language', ['bn', 'en'])->name('language');
+Route::post('start', [GuestController::class, 'start'])->middleware('throttle:start')->name('start');       // use the app without an account
+Route::get('contact', [ContactController::class, 'show'])->name('contact');
+Route::post('contact', [ContactController::class, 'send'])->middleware('throttle:email');
 Route::post('demo/{role}', [DemoController::class, 'start'])->whereIn('role', DemoWorld::ROLES)->middleware('throttle:demo')->name('demo');
 Route::get('first-aid', [FirstAidController::class, 'index'])->name('first-aid');
 Route::get('first-aid/{topic}', [FirstAidController::class, 'show'])->name('first-aid.show');
@@ -47,13 +54,15 @@ Route::get('manifest.webmanifest', [HomeController::class, 'manifest'])->name('m
 
 /*
 |--------------------------------------------------------------------------
-| Log in and register
+| Log in and register: for visitors, also when they already use the app without an account
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('guest')->group(function () {
+Route::middleware('visitor')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::get('login/key', [KeyController::class, 'ask'])->name('key');                                    // the second step of the admin
+    Route::post('login/key', [KeyController::class, 'check'])->middleware('throttle:key');
     Route::get('register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::get('register/code', [AuthController::class, 'showCode'])->name('register.code');
@@ -73,6 +82,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('account', [AccountController::class, 'update'])->name('account.update');
     Route::put('account/password', [AccountController::class, 'password'])->middleware('throttle:login')->name('account.password');
     Route::delete('account', [AccountController::class, 'destroy'])->middleware('throttle:login')->name('account.destroy');
+
+    Route::get('account/address', [AddressController::class, 'show'])->name('address');
+    Route::post('account/address', [AddressController::class, 'send'])->middleware('throttle:email');
+    Route::get('account/address/code', [AddressController::class, 'code'])->name('address.code');
+    Route::post('account/address/code', [AddressController::class, 'confirm'])->middleware('throttle:code');
+    Route::post('account/address/again', [AddressController::class, 'again'])->name('address.again');
 });
 
 /*
@@ -81,6 +96,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 | Every route about a person checks App\Policies\PersonPolicy:
 | view (read), manage (add and change) or own (decide who may see it).
+| "known" is on everything that reaches other people: it needs an account with a proven email address.
 */
 
 Route::middleware(['auth', 'role:member'])->group(function () {
@@ -91,10 +107,10 @@ Route::middleware(['auth', 'role:member'])->group(function () {
     Route::post('sample', [DemoController::class, 'newSample'])->middleware('throttle:invite')->name('sample.store');
     Route::delete('sample', [DemoController::class, 'removeSample'])->name('sample.destroy');
 
-    Route::get('invite/{token}', [InviteController::class, 'show'])->middleware('throttle:public')->name('invite');
-    Route::post('invite/{token}', [InviteController::class, 'accept'])->middleware('throttle:public')->name('invite.accept');
+    Route::get('invite/{token}', [InviteController::class, 'show'])->middleware(['throttle:public', 'known'])->name('invite');
+    Route::post('invite/{token}', [InviteController::class, 'accept'])->middleware(['throttle:public', 'known'])->name('invite.accept');
 
-    Route::post('reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('reminders', [ReminderController::class, 'store'])->middleware('known')->name('reminders.store');
     Route::delete('reminders', [ReminderController::class, 'destroy'])->name('reminders.destroy');
     Route::get('reminders/due', [ReminderController::class, 'due'])->name('reminders.due');
 
@@ -102,11 +118,11 @@ Route::middleware(['auth', 'role:member'])->group(function () {
 
     // The blood bank. Whose card, request or answer it is comes from the login, never from the address.
     Route::prefix('blood')->group(function () {
-        Route::post('requests', [BloodController::class, 'ask'])->middleware('throttle:blood')->name('blood.ask');
+        Route::post('requests', [BloodController::class, 'ask'])->middleware(['throttle:blood', 'known'])->name('blood.ask');
         Route::post('requests/{id}/close', [BloodController::class, 'close'])->name('blood.close');
-        Route::post('requests/{id}/answer', [BloodController::class, 'answer'])->middleware('throttle:blood')->name('blood.answer');
+        Route::post('requests/{id}/answer', [BloodController::class, 'answer'])->middleware(['throttle:blood', 'known'])->name('blood.answer');
         Route::delete('requests/{id}/answer', [BloodController::class, 'takeBack'])->name('blood.take-back');
-        Route::put('card', [BloodController::class, 'saveCard'])->name('donor.save');
+        Route::put('card', [BloodController::class, 'saveCard'])->middleware('known')->name('donor.save');
         Route::patch('card', [BloodController::class, 'tapCard'])->name('donor.tap');
         Route::delete('card', [BloodController::class, 'deleteCard'])->name('donor.delete');
     });
@@ -170,11 +186,11 @@ Route::middleware(['auth', 'role:member'])->group(function () {
 
         Route::middleware('can:own,person')->group(function () {
             Route::delete('/', [PersonController::class, 'destroy'])->name('person.destroy');
-            Route::post('invites', [InviteController::class, 'store'])->middleware('throttle:invite')->name('invite.create');
+            Route::post('invites', [InviteController::class, 'store'])->middleware(['throttle:invite', 'known'])->name('invite.create');
             Route::delete('invites/{invite}', [InviteController::class, 'destroy'])->name('invite.cancel');
             Route::patch('access/{access}', [FamilyController::class, 'change'])->name('access.change');
             Route::delete('access/{access}', [FamilyController::class, 'remove'])->name('access.remove');
-            Route::post('emergency/card', [EmergencyController::class, 'toggle'])->name('card.toggle');
+            Route::post('emergency/card', [EmergencyController::class, 'toggle'])->middleware('known')->name('card.toggle');
         });
     });
 
@@ -205,6 +221,11 @@ Route::middleware(['auth', 'role:doctor'])->group(function () {
 */
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('key', [KeyController::class, 'create'])->name('key.new');
+    Route::post('key', [KeyController::class, 'store'])->middleware('throttle:key');
+});
+
+Route::middleware(['auth', 'role:admin', 'second'])->prefix('admin')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin');
     Route::post('complaints/{complaint}', [AdminController::class, 'complaint'])->name('admin.complaint');
 

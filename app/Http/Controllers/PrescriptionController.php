@@ -57,7 +57,7 @@ class PrescriptionController extends Controller
     {
         try {
             // One photo after the other, because each one needs a lot of memory and a whole processor for some seconds.
-            return Cache::lock('prescription', 60)->block(8, fn () => Prescription::read(Photo::redraw($request->file('photo'), 'photo', 2200)));
+            return Cache::lock('prescription', 100)->block(8, fn () => Prescription::read(Photo::redraw($request->file('photo'), 'photo', 2200)));
         } catch (ValidationException $problem) {
             throw $problem;
         } catch (LockTimeoutException) {
@@ -75,6 +75,10 @@ class PrescriptionController extends Controller
     {
         $names = $person->currentMedicines()->pluck('name')->map(fn ($name) => mb_strtolower($name))->all();
         $ticked = 'exclude_without:medicines.*.add';
+
+        if ($this->sentAgain($request, $names)) {
+            return redirect()->route('medicines', $person)->with('done', __('Saved'));
+        }
 
         $request->validate([
             'medicines' => ['required', 'array', 'max:40'],
@@ -112,6 +116,15 @@ class PrescriptionController extends Controller
 
         return redirect()->route('medicines', $person)
             ->with('done', trans_choice('[1,1] :count medicine added|[2,*] :count medicines added', count($medicines), ['count' => num(count($medicines))]));
+    }
+
+    /** The answer got lost on a slow line and somebody presses again: the photo is done, and every ticked name is already on the list. */
+    private function sentAgain(Request $request, array $names): bool
+    {
+        $rows = collect($request->input('medicines'))->filter(fn ($row) => is_array($row) && isset($row['add']));
+
+        return ! $request->session()->has('prescription') && $rows->isNotEmpty()
+            && $rows->every(fn ($row) => is_string($row['name'] ?? null) && in_array(mb_strtolower($row['name']), $names, true));
     }
 
     /** "Another photo" */

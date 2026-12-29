@@ -3,15 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Guest;
 use App\Support\Post;
 use App\Support\SampleFamily;
+use App\Support\SecondKey;
 use App\Support\SignUp;
+use App\Support\Tally;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
 /** Open an account, log in, log out and set a new password. With Google: GoogleController. */
@@ -35,23 +39,25 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $family = User::where('email', $data['email'])->value('role') === 'member';      // see enter()
-
-        if (! Auth::attempt($data, remember: $family)) {
+        if (! Auth::validate($data)) {
             // The same words for a wrong email and a wrong password, so nobody can find out who has an account.
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => __('The email or the password is not right. Try again.')]);
         }
 
-        if ($request->user()->blocked_at) {                  // only who typed the right password gets to read this
-            Auth::logout();
+        $user = Auth::getLastAttempted();
 
+        if ($user->blocked_at) {                             // only who typed the right password gets to read this
             return back()->withInput($request->only('email'))->with('blocked', true);
         }
 
-        $request->session()->regenerate();
+        if (config('app.second_key') && SecondKey::has($user)) {        // the admin also types the code from his phone (KeyController)
+            $request->session()->put('half', ['id' => $user->id, 'until' => now()->addMinutes(5)->timestamp]);
 
-        return redirect()->intended($request->user()->homeUrl());
+            return redirect()->route('key');
+        }
+
+        return $this->enter($request, $user);
     }
 
     public function showRegister(Request $request)
@@ -78,7 +84,7 @@ class AuthController extends Controller
 
     public function showCode()
     {
-        return SignUp::waiting() ? view('auth.code', ['email' => SignUp::waiting()['email']]) : redirect()->route('register');
+        return SignUp::waiting() ? view('auth.code', ['email' => SignUp::waiting()['email'], 'to' => 'register']) : redirect()->route('register');
     }
 
     /** Step 2: the code from the mail */
@@ -90,9 +96,7 @@ class AuthController extends Controller
 
         $code = preg_replace('/\D/', '', (string) $request->input('code'));
 
-        return $this->open($request, fn () => SignUp::user($code)) ?? back()->withErrors(['code' => SignUp::open()
-            ? __('This code is not right. Look at the newest mail and type the six digits.')
-            : __('This code does not work any more. Get a new one.')]);
+        return $this->open($request, fn () => SignUp::user($code)) ?? back()->withErrors(['code' => SignUp::problem()]);
     }
 
     public function sendCodeAgain()
@@ -113,6 +117,8 @@ class AuthController extends Controller
     /** Opens a new account and logs in. $make returns the new user, or nothing. */
     protected function open(Request $request, Closure $make)
     {
+        $guest = Guest::current();
+
         try {
             $user = $make();
         } catch (UniqueConstraintViolationException) {       // the same form came twice at the same moment
@@ -123,25 +129,37 @@ class AuthController extends Controller
             return null;
         }
 
-        if ($user->role === 'member' && ! $this->invited()) {
+        Tally::add($guest ? 'joined' : 'new');
+
+        if ($user->role === 'member' && ! $guest && ! $this->invited()) {
             SampleFamily::for($user);                        // an empty app explains nothing
         }
 
         return $this->enter($request, $user);
     }
 
-    /** Logs in. A family stays logged in on its own phone. A doctor or the admin may sit at a computer that others use too. */
+    /**
+     * Logs in. A family stays logged in on its own phone. A doctor or the admin may sit at a computer that others use too.
+     * Whoever used the app without an account until now takes along the profiles he has made.
+     */
     protected function enter(Request $request, User $user)
     {
+        $guest = Guest::current();
         Auth::login($user, remember: $user->role === 'member');
         $request->session()->regenerate();
+
+        if ($guest && $profiles = Guest::move($guest, $user)) {
+            $request->session()->flash('done', trans_choice('{1} The profile from before is here too.|[2,*] The :count profiles from before are here too.', $profiles, ['count' => num($profiles)]));
+        }
 
         return redirect()->intended($user->homeUrl());
     }
 
     public function logout(Request $request)
     {
+        $guest = Guest::current();
         Auth::logout();
+        $guest?->delete();                                   // nobody can come back to it
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -155,10 +173,11 @@ class AuthController extends Controller
 
     public function sendReset(Request $request)
     {
-        $request->validate(['email' => ['required', 'email']]);
-        rescue(fn () => Password::sendResetLink($request->only('email')));
+        $email = $request->validate(['email' => ['required', 'email']]);
 
-        // Always the same answer: also when there is no such account, or when the mail server does not answer.
+        // Always the same answer after the same time: also when there is no such account, or when the mail server does not answer.
+        (new Timebox)->call(fn () => rescue(fn () => Password::sendResetLink($email)), 3_000_000);
+
         return back()->with('done', __('If there is an account with this email, a link is on its way.'));
     }
 

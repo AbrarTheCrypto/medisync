@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Http\Middleware\BlockAbusers;
 use App\Mail\Letter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -18,6 +19,12 @@ class Post
         return ! in_array(config('mail.default'), ['log', 'array']);
     }
 
+    /** The mail service sends 100 mails a day for free, Gmail 500. */
+    private static function aDay(): int
+    {
+        return config('mail.mailers.smtp.host') === 'smtp.gmail.com' ? 400 : 95;
+    }
+
     /** False when the mail did not leave: too many, or the mail server gave no answer. */
     public static function send(string $email, Letter $letter): bool
     {
@@ -26,9 +33,10 @@ class Post
         }
 
         $limits = [
-            ["mail to $email", 5, self::HOUR],
+            ["mail to $email", $email === config('app.support') ? 30 : 5, self::HOUR],       // "Write to us" may bring more than five questions in an hour
             ['mail from '.BlockAbusers::address(request()), 40, self::HOUR],          // a whole class can sit behind one address
-            ['mail', 95, 24 * self::HOUR],                                            // the mail service sends 100 a day for free
+            ['mails of a day from '.BlockAbusers::address(request()), intdiv(self::aDay(), 2), 24 * self::HOUR],      // but it never gets all mails of a day
+            ['mail', self::aDay(), 24 * self::HOUR],
         ];
 
         foreach ($limits as [$name, $most]) {
@@ -43,8 +51,13 @@ class Post
 
         return rescue(function () use ($email, $letter) {
             Mail::to($email)->send($letter);
+            Cache::forget('mail:failed');
 
             return true;
-        }, false);
+        }, function () {
+            Cache::put('mail:failed', now(), now()->addDay());          // the admin sees it on the page System (SystemCheck)
+
+            return false;
+        });
     }
 }

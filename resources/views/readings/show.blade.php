@@ -26,7 +26,7 @@
         <div class="cols">
             <div class="stack">
                 <section aria-labelledby="h-now">
-                    <h2 id="h-now">{{ __('Do this now') }}</h2>
+                    <h2 id="h-now">{{ $reading->taken_at->gt(now()->subHours(2)) ? __('Do this now') : __('With a number like this') }}</h2>      {{-- an old one was opened from the records --}}
                     <ol class="steps">@foreach ($steps->now as $step)<li>{{ $step }}</li>@endforeach</ol>
                 </section>
                 @if ($reading->hasOddPulse())

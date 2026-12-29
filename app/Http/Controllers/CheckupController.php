@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\Known;
 use App\Models\Checkup;
 use App\Models\Doctor;
 use App\Models\Person;
@@ -31,12 +32,21 @@ class CheckupController extends Controller
     {
         $this->mayAsk($request, $person, $doctor);
 
+        if (! $doctor->isSample() && ! $request->user()->isKnown()) {
+            return Known::ask($request);                    // a real doctor gets questions only from real accounts
+        }
+
         return view('checkups.create', ['person' => $person, 'doctor' => $doctor, 'score' => DoctorScore::for($doctor)]);
     }
 
     public function store(Request $request, Person $person, Doctor $doctor)
     {
         $this->mayAsk($request, $person, $doctor);
+
+        if (! $doctor->isSample() && ! $request->user()->isKnown()) {
+            return Known::ask($request);
+        }
+
         $data = $request->validate([
             'question' => ['required', 'string', 'min:10', 'max:1000'],
             'agree' => $doctor->isSample() ? [] : ['accepted'],                                      // the doctor will see the report
@@ -84,7 +94,8 @@ class CheckupController extends Controller
     {
         $data = $request->validate(['reason' => ['required', 'string', 'min:10', 'max:500']]);
         abort_if($checkup->doctor === null, 404);
-        $checkup->doctor->complaints()->create(['user_id' => $request->user()->id, 'reason' => $data['reason']]);
+        $complaint = ['user_id' => $request->user()->id, 'reason' => $data['reason']];
+        $this->justSaved($checkup->doctor->complaints(), $complaint) ?? $checkup->doctor->complaints()->create($complaint);
 
         return back()->with('done', __('Sent to the admin'));
     }

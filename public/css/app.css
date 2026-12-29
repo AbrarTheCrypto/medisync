@@ -42,7 +42,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 106.25%; -webkit-text-size-adjust: 100%; scroll-padding-block: 90px 110px; }
 html[data-size="large"] { font-size: 125%; } html[data-size="huge"] { font-size: 145%; }      /* chosen in the settings, js/app.js */
-body { margin: 0; min-height: 100dvh; background: var(--ground); color: var(--ink); font: 400 1rem/1.6 var(--body); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); min-height: 100dvh; background: var(--ground); color: var(--ink); font: 400 1rem/1.6 var(--body); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3 { margin: 0; font: 700 1.1rem/1.3 var(--head); text-wrap: balance; }
 h1 { font-size: min(1.75rem, 9.3vw); }      /* very large letters on a small phone: the titles grow less */
 h2 { font-size: min(1.3rem, 7vw); }
@@ -53,10 +53,14 @@ a { color: var(--link); text-underline-offset: .18em; }
 svg, img { display: block; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+a, button, summary, label, input, select { touch-action: manipulation; }      /* two quick taps on the number keys must not zoom on an iPhone */
 small, .small { font-size: .92rem; line-height: 1.5; }
 :focus-visible { outline: 3px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+[tabindex="-1"]:focus { outline: 0; }                                                              /* a heading that a script has chosen, so that a screen reader starts there */
 .demo :focus-visible, .toast :focus-visible, .breathe :focus-visible { outline-color: var(--sun); }
-[hidden], html:not(.js) .needs-js { display: none !important; }
+[hidden] { display: none !important; }
+html:not(.js) :is(.needs-js, .chart, .chart + .legend, .qr, form[data-ask], button[type="button"]:not([popovertarget])) { display: none !important; }      /* what does nothing without JavaScript, or can not ask "are you sure?" */
+html:not(.js) .bar .sos { margin-left: auto; }
 
 .num { font-family: var(--head); font-weight: 700; font-variant-numeric: tabular-nums; }
 .num, .score, .reading, .btn, .tag, .week, .tabs, table { overflow-wrap: break-word; }   /* elsewhere a very long word may break at any letter */
@@ -77,7 +81,7 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 16px 0 20px; }
 .title p { max-width: 60ch; margin-top: 4px; color: var(--soft); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-left: -4px; color: var(--soft); font-weight: 600; text-decoration: none; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } .page > p + .cols { margin-top: 16px; }
 .skip { position: fixed; z-index: 99; left: 12px; top: -80px; padding: 10px 16px; border-radius: 10px; background: var(--key); color: var(--on-key); }
 .skip:focus { top: 12px; }
 
@@ -91,7 +95,7 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; color: inherit; font: 700 1.12rem/1.15 var(--head); text-decoration: none; }
 .brand img { flex: none; }
 
-.tabs { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
+.tabs { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; padding: 6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--panel); }
 .tabs a { display: grid; justify-items: center; gap: 2px; padding: 6px 0 4px; border-radius: 12px; color: var(--soft); font-size: min(.8rem, 4.1vw); font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; }
 .tabs a[aria-current] { color: var(--key); }
 .tabs a[aria-current] .icon { stroke-width: 2.6; }
@@ -103,12 +107,14 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .side { display: none; }
 
 .menu { position: fixed; inset: auto; width: min(330px, calc(100vw - 28px)); max-height: 80dvh; margin: 0; padding: 10px; overflow: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
-.bar .menu { top: 66px; left: 14px; }
-.bar .menu.right { left: auto; right: 14px; width: 250px; }
+.bar .menu { top: 66px; left: calc(14px + env(safe-area-inset-left)); }
+.bar .menu.right { left: auto; right: calc(14px + env(safe-area-inset-right)); width: 250px; }
 @supports (position-anchor: auto) { .bar .menu { position-anchor: auto; top: anchor(bottom, 66px); margin-top: 6px; } }   /* right below its button */
 .menu::backdrop { background: rgb(15 18 40 / .35); }
+@supports not selector(:popover-open) { .menu[popover]:not(.open) { display: none; } }      /* an iPhone before iOS 17, js/app.js opens it */
 .menu.ask { inset: 0; width: min(400px, calc(100vw - 32px)); height: max-content; margin: auto; padding: 22px; }
 .menu.ask h3 { margin-bottom: 14px; }
+.menu.join { padding: 24px 22px 14px; } .join .btn.wide { margin-top: 4px; } .join .doodle { margin: 0 auto; }
 .menu hr { margin: 8px 6px; border: 0; border-top: 1px solid var(--line); }
 .item, .side nav a, .side .foot > a, .side .foot form button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 4px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font-weight: 550; line-height: 1.3; text-align: left; text-decoration: none; }
 .item:hover, .side nav a:hover, .side .foot > a:hover, .side .foot form button:hover, .item[aria-current], .side nav a[aria-current] { background: var(--key-soft); }
@@ -137,6 +143,9 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .wide-only { padding: 0 12px; color: inherit; font-weight: 600; text-decoration: none; }
 @media (max-width: 760px) { .wide-only, .top [data-theme-toggle], .top [data-size-toggle] { display: none; } .staff .brand span { display: none; } }
 @media (max-width: 400px) { .top { gap: 4px; } .top .brand { font-size: .95rem; } .top .brand img { width: 32px; height: 32px; } }
+
+/* Large letters on a phone: the name needs the place more than the button for dark mode, which is in the settings too */
+@media (max-width: 430px) { html:is([data-size="large"], [data-size="huge"]) .bar .day, .easy .bar .day { display: none; } html:is([data-size="large"], [data-size="huge"]) .bar .sos, .easy .bar .sos { margin-left: auto; padding: 0 12px; } }
 
 /* A computer: the side bar takes the place of the buttons at the bottom */
 @media (min-width: 1000px) {
@@ -171,6 +180,8 @@ small, .small { font-size: .92rem; line-height: 1.5; }
 .btn.wide { width: 100%; }
 .btn.slim { min-height: 44px; padding: 4px 14px; font-size: .96rem; }
 .busy .btn, .busy button { opacity: .6; pointer-events: none; }
+.waits::after { content: ""; position: fixed; z-index: 80; top: 0; left: 0; width: 40%; height: 4px; border-radius: 4px; background: var(--sun); animation: run 1s ease-in-out .5s infinite alternate both; }   /* a slow line, js/app.js: waiting */
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .round { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); }
@@ -191,7 +202,7 @@ input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 14px
 .page > form + form, .page > form + .more { margin-top: 20px; }
 fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { margin-bottom: 8px; }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; align-items: start; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.8rem), 1fr)); gap: 16px; align-items: start; }
 .two > .field { grid-row: span 3; grid-template-rows: subgrid; }      /* label, box and hint of both fields on the same lines */
 
 /* One choice out of a few. The radio is there for the keyboard, the label is what people tap. */
@@ -238,6 +249,9 @@ legend { margin-bottom: 8px; }
 .note > .icon { margin-top: .15em; color: var(--key); }
 .note.warn { background: var(--warn-soft); } .note.warn > .icon { color: var(--warn); }
 .note.bad { background: var(--bad-soft); color: var(--ink); } .note.bad > .icon { color: var(--bad); }
+/* Drawings, <x-doodle>. Beside a title they get smaller, so that the text keeps its place. */
+.doodle { width: 180px; height: 150px; color: var(--ink); }
+.title:has(> .doodle) { flex-wrap: nowrap; } .title > .doodle { flex: none; width: clamp(96px, 24vw, 150px); height: clamp(100px, 24vw, 130px); }
 .empty { display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border-radius: 22px; background: var(--tint); text-align: center; }
 .empty .ring { width: 96px; }
 .empty > .icon { width: 54px; height: 54px; color: var(--soft); }
@@ -253,7 +267,7 @@ summary::-webkit-details-marker { display: none; }
 
 .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); min-height: 52px; padding: 6px 10px 6px 18px; border-radius: 16px; background: #14183a; box-shadow: 0 0 0 1px #ffffff33, var(--shadow); color: #fff; font-weight: 600; animation: rise .3s cubic-bezier(.2, 1.2, .4, 1); }
 .toast .icon { color: #63d39c; } .toast.sorry .icon { color: #ff9a90; }
-.toast button { min-height: 44px; padding: 7px 14px; border: 0; border-radius: 10px; background: #ffffff24; color: #fff; font-weight: 650; }
+.toast form { flex: none; } .toast button { min-height: 44px; padding: 7px 14px; border: 0; border-radius: 10px; background: #ffffff24; color: #fff; font-weight: 650; }
 .toast.gone { animation: sink .25s forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes sink { to { opacity: 0; transform: translateY(24px); } }
@@ -285,7 +299,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: var(--c-ok); }
 .week span { display: grid; place-items: center; width: 100%; max-width: 46px; aspect-ratio: 1; border-radius: 50%; background: var(--tint); font: 700 .95rem/1 var(--head); }
 .week .is-full span { background: #137a4b; color: #fff; } .week .is-full .icon { stroke-width: 3; }
 .week .is-part span { background: var(--warn-soft); color: var(--warn); } .week .is-open span { background: none; box-shadow: inset 0 0 0 2.5px var(--key); }
-.week li:last-child { color: var(--key); }
+.week li:last-child { color: var(--key); } .week .ring { width: 100%; max-width: 46px; }      /* the ring stands on the report */
 
 .now-card { display: grid; gap: 12px; margin-block: 6px; padding: 18px; border-radius: 22px; background: var(--sun-soft); }
 .now-card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
@@ -312,10 +326,10 @@ progress::-moz-progress-bar { border-radius: 8px; background: var(--c-ok); }
 .c-red { --pill: #e2564b; } .c-blue { --pill: #6fb1f2; } .c-green { --pill: #6cc08b; } .c-brown { --pill: #b98055; }
 
 .todo li { display: flex; align-items: center; gap: 12px; min-height: 46px; }
-.todo a { font-weight: 600; } .todo .icon { color: var(--soft); } .todo .done { color: var(--soft); } .todo .done .icon { color: var(--good); }
+.todo a { display: flex; align-items: center; min-height: 44px; font-weight: 600; } .todo .icon { color: var(--soft); } .todo .done { color: var(--soft); } .todo .done .icon { color: var(--good); }
 .meds { margin-bottom: 20px; }
 .meds a { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
-.meds b { font-size: 1.1rem; } .meds .dose { font-size: 1.35rem; white-space: nowrap; }
+.meds b { font-size: 1.1rem; } .meds .dose { flex: none; max-width: 42%; font-size: 1.35rem; text-align: right; }     /* 1½+½+¼+2¾ may take two lines, the name needs its place */
 .meds a[href]:hover b { text-decoration: underline; }
 .two-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-block: 18px; }
 
@@ -328,7 +342,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: var(--c-ok); }
 .shelf .left { font: 700 1.5rem/1.2 var(--head); } .shelf progress { grid-column: 2 / -1; }
 .is-low progress { --c-ok: var(--c-mid); } .is-out .left, .is-expired .left { color: var(--bad); }
 .shelf form { margin-top: 14px; }
-.counted { display: grid; grid-template-columns: 1fr 1.4fr auto; align-items: end; gap: 10px; } .counted input { width: 100%; }
+.counted { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .counted label { flex: 1 1 6em; } .counted label + label { flex: 2 1 12em; } .counted .btn { flex: 1 1 auto; }
 
 /* A prescription as a photo, and the list that was read from it */
 .scan { display: grid; gap: 14px; margin-bottom: 14px; }
@@ -463,10 +477,13 @@ html[lang="bn"] .steps li::before { content: counter(step, bengali); }
 .search { position: relative; display: block; margin-bottom: 8px; }
 .search .icon { position: absolute; left: 16px; top: 16px; color: var(--soft); } .search input { padding-left: 48px !important; }
 .group { padding: 18px 0 14px; } .group h2 { margin-bottom: 12px; } .group > p { margin: -10px 0 12px; }
-.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
-.topics a { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--tint); color: inherit; line-height: 1.3; text-decoration: none; }
+/* No word of these buttons may break in the middle: on a phone with large letters the picture stands above the words */
+.topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.topics a { display: flex; align-items: center; gap: 8px; height: 100%; min-height: 64px; padding: 10px; border-radius: 16px; background: var(--tint); color: inherit; line-height: 1.3; text-decoration: none; }
 .topics a:hover { background: var(--key-soft); }
 .topics .icon { width: 28px; height: 28px; color: var(--cool); }
+@media (max-width: 599px) { html:is([data-size="large"], [data-size="huge"]) .topics a { flex-direction: column; justify-content: center; text-align: center; } }
+@media (min-width: 600px) { .topics { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); } .topics a { gap: 12px; padding: 10px 14px; } }
 .is-now .topics a { background: var(--bad-soft); } .is-now .topics .icon { color: var(--bad); } .is-daily .topics .icon { color: var(--good); }
 .topic header { display: grid; gap: 6px; padding: 4px 0 20px; } .topic header p { font-size: 1.12rem; }
 .topic h1 { display: flex; align-items: center; gap: 12px; } .topic h1 .icon { width: 36px; height: 36px; color: var(--bad); }
@@ -522,7 +539,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 .proof img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
 @media (min-width: 640px) { .paper { grid-template-columns: 220px 1fr; } }
 
-.report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; } .report header .grow { flex-basis: 8.5rem; } .report .scroll + h3 { margin-top: 22px; }
 .stats.wide { padding: 16px 0; border: solid var(--line); border-width: 1px 0; }
 @media (min-width: 640px) { .stats.wide { grid-template-columns: repeat(3, 1fr); } }
 .center { text-align: center; }
@@ -558,7 +575,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 @media (min-width: 900px) {
   .try-bp { grid-template-columns: 1fr 1fr; gap: 56px; padding-top: 64px; }
   .danger.first { grid-template-columns: 1fr auto; } .danger.first h2 { align-self: center; } .danger.first ul { grid-column: 1 / -1; grid-row: 2; columns: 2; column-gap: 48px; display: block; }
-  .danger .btn { justify-self: start; } .topics { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); }
+  .danger .btn { justify-self: start; }
   .verdict { margin-inline: 0; padding: 26px 30px 28px; border-radius: 26px; }
 }
 
@@ -566,7 +583,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 .page.wide { max-width: 1240px; } .page.wide .pick { flex-wrap: wrap; }
 .filters .search { margin: 0; } .filters form { flex: 0 1 400px; }
 .n { text-align: right; font-variant-numeric: tabular-nums; }
-.list :is(th, td) { padding-right: 16px; } .list tbody th { min-width: 160px; font-weight: 650; } .list th .soft { font-weight: 400; }
+.list :is(th, td) { padding-right: 16px; } .list tbody th { min-width: 150px; font-weight: 650; } .list th .soft { font-weight: 400; }
 .list :is(.link, [data-label]) { white-space: nowrap; } .list .link { margin-block: -8px; padding-left: 14px; } .list .tag { vertical-align: middle; } .list .menu { text-align: left; }
 .days th, .days td { padding: 3px 12px 3px 0; border: 0; } .days th { font-weight: 400; white-space: nowrap; }
 .days td:nth-child(2) { width: 100%; vertical-align: middle; } .days progress { --line: transparent; }
@@ -578,7 +595,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
   .list thead { display: none; }
   .list tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 16px 0; border-top: 1px solid var(--line); }
   .list :is(th, td) { padding: 0; border: 0; text-align: left; }
-  .list th { flex: 1 0 58%; order: -2; } .list .act { min-width: 30%; order: -1; text-align: right; }
+  .list th { flex: 1 0 min(58%, 100% - 11rem); order: -2; } .list .act { min-width: 30%; order: -1; text-align: right; }      /* the button keeps its place beside the name */
   .list [data-label]::before { content: attr(data-label) " "; color: var(--soft); }
 }
 
@@ -640,7 +657,7 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 /* The first page: the words in the sky, the sun can be pulled, and a card on the water tells what happens at that hour. */
 .hero { --shore: 216px; height: auto; min-height: clamp(846px, 100svh, 960px); padding-bottom: calc(var(--shore) + 154px); }
 .hero-words { position: relative; display: grid; gap: 14px; justify-items: start; max-width: 620px; padding: calc(78px + env(safe-area-inset-top)) 18px 0; }
-.hero-words h1 { font-size: clamp(2.1rem, 8.4vw, 3.5rem); line-height: 1.2; } .hero-words p { max-width: 42ch; font-size: 1.12rem; font-weight: 500; } .hero-words .link { color: inherit; }
+.hero-words h1 { font-size: clamp(2.1rem, 8.4vw, 3.5rem); line-height: 1.2; } .hero-words p { max-width: 42ch; font-size: 1.12rem; font-weight: 500; } .hero-words .link { color: inherit; } .hero-words .free { font-weight: 600; line-height: 1.35; }
 .google { gap: 12px; border-color: #dadce0; background: #fff; color: #1f1f1f; } .google img { border-radius: 4px; }
 .pull { position: absolute; left: var(--at, 50%); bottom: calc(var(--shore) - 10px); width: min(100% - 24px, 620px); height: 150px; margin: 0; translate: -50%; opacity: 0; cursor: grab; touch-action: pan-y; }
 .pull:active { cursor: grabbing; } .sky:has(.pull:focus-visible) .disc { stroke: var(--on-sky); stroke-width: 3; }
@@ -677,14 +694,16 @@ blockquote { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; b
 
 @page { size: A4; margin: 12mm; }
 @media print {
-  :root, :root[data-theme="dark"] { --ground: #fff; --panel: #fff; --tint: #fff; --ink: #000; --soft: #333; --line: #bbb; --bad: #b3261e; --c-ok: #1a9a8a; --c-mid: #c97800; --c-high: #b02a22; --c-low: #7a5cc8; --c-line: #2f3fa8; }
+  :root, :root[data-theme="dark"] { --ground: #fff; --panel: #fff; --tint: #fff; --ink: #000; --soft: #333; --line: #bbb; --key: #232c77; --bad: #b3261e; --c-ok: #1a9a8a; --c-mid: #c97800; --c-high: #b02a22; --c-low: #7a5cc8; --c-line: #2f3fa8; }
   html[data-size] { font-size: 11pt; }      /* the same on paper, also for somebody who reads with large letters */
   .side, .bar, .tabs, .demo, .sample, .print-hide, .back, .toast, .skip, .page > .title, .maker { display: none !important; }
   .legend i, .tag, progress { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .with-side { display: block; } .page { max-width: none; padding: 0; }
+  .chart svg { max-height: 6.5cm; }      /* drawn for a narrow phone it would fill half of the paper */
   tr, .week, .chart { break-inside: avoid; } h3 { padding-top: .2em; break-after: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .waits::after { width: 100%; animation-name: show; } @keyframes show { from { opacity: 0; } }
   @view-transition { navigation: none; }
 }

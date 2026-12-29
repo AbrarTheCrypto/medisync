@@ -90,7 +90,7 @@ class AlarmController extends Controller
                 'slot' => $slot,
                 'every' => $every,
                 'at' => $at,
-                'label' => Str::limit($name.__("$slot medicine").' 💊', 60, ''),
+                'label' => $name.__("$slot medicine").' 💊',
                 // How a calendar writes "every 7 days until 2 January"
                 'rule' => 'RRULE:FREQ=DAILY;INTERVAL='.$every.($end ? ';UNTIL='.$end->copy()->utc()->format('Ymd\THis\Z') : ''),
             ]);

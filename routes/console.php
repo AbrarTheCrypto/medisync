@@ -2,8 +2,10 @@
 
 use App\Models\User;
 use App\Support\DemoWorld;
+use App\Support\Guest;
 use App\Support\Reminders;
 use App\Support\SampleDoctors;
+use App\Support\SecondKey;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -15,13 +17,13 @@ Artisan::command('admin:create {email}', function (string $email) {
     $data = [
         'email' => $email,
         'name' => $this->ask('Name'),
-        'password' => $this->secret('Password (8 or more, letters and numbers)'),
+        'password' => $this->secret('Password (12 or more, letters and numbers)'),
     ];
 
     $check = Validator::make($data, [
         'email' => ['required', 'email', 'unique:users'],
         'name' => ['required', 'max:80'],
-        'password' => ['required', Password::defaults()],
+        'password' => ['required', Password::min(12)->letters()->numbers()],
     ]);
 
     if ($check->fails()) {
@@ -34,6 +36,17 @@ Artisan::command('admin:create {email}', function (string $email) {
     $admin->forceFill(['role' => 'admin'])->save();
     $this->info('Admin ready. Log in at '.route('login'));
 })->purpose('Make the admin account');
+
+// The phone with the codes is lost or new: the next log in asks for a new one.
+Artisan::command('admin:key {email}', function (string $email) {
+    $admin = User::where('email', mb_strtolower($email))->where('role', 'admin')->first();
+    $admin && SecondKey::remove($admin);
+    $this->info($admin ? 'The phone is disconnected' : 'There is no admin with this email');
+})->purpose('Disconnect the phone of an admin');
+
+Artisan::command('guests:clean', function () {
+    $this->info(Guest::clean().' guests removed');
+})->purpose('Remove what guests without an account have written, when nobody has used it since yesterday');
 
 Artisan::command('doctors:sample', function () {
     config('app.sample_doctors') ? SampleDoctors::add() : SampleDoctors::remove();
@@ -53,5 +66,6 @@ Artisan::command('reminders:send', function () {
 })->purpose('Remind of medicines and of measuring again');
 
 Schedule::command('demo:clean')->hourly();
+Schedule::command('guests:clean')->hourly();
 Schedule::command('reminders:send')->everyMinute()->withoutOverlapping(5);
 Schedule::command('cache:clear')->weekly();                 // the counters of the rate limits are small files, old ones would stay for ever

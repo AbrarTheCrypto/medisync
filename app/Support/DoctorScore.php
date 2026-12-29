@@ -20,7 +20,7 @@ class DoctorScore
     public static function facts(Doctor $doctor): object
     {
         $answered = $doctor->checkups->whereNotNull('answered_at');
-        $hours = $answered->map(fn ($checkup) => $checkup->created_at->diffInHours($checkup->answered_at))->sort()->values();
+        $hours = $answered->map(fn ($checkup) => max(0, $checkup->created_at->diffInHours($checkup->answered_at)))->sort()->values();
 
         return (object) [
             'asked' => $doctor->checkups->count(),

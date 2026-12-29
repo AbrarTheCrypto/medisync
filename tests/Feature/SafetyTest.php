@@ -49,12 +49,48 @@ class SafetyTest extends TestCase
 
     public function test_every_error_has_its_own_page_in_both_languages(): void
     {
-        foreach ([403, 404, 419, 429, 500, 503] as $code) {
+        foreach ([400, 403, 404, 405, 413, 419, 422, 429, 500, 503] as $code) {
             Route::middleware('web')->get("/error/$code", fn () => abort($code));
 
             $this->withUnencryptedCookie('language', 'en')->get("/error/$code")->assertStatus($code)->assertSee('Go to the first page');
             $this->withUnencryptedCookie('language', 'bn')->get("/error/$code")->assertStatus($code)->assertSee('প্রথম');
         }
+    }
+
+    /** These two are stopped before the page has a route: the address of a button typed by hand, and a photo that is too large. */
+    public function test_an_early_error_speaks_the_language_of_the_visitor_too(): void
+    {
+        foreach (['en' => 'Go to the first page', 'bn' => 'প্রথম পাতায় যান'] as $language => $words) {
+            app()->setLocale('bn');                          // every visit begins with the first language of the app
+            $this->withUnencryptedCookie('language', $language)->get('/logout')->assertStatus(405)->assertSee($words);
+            $this->call('POST', '/login', cookies: ['language' => $language], server: ['CONTENT_LENGTH' => 99999999])->assertStatus(413)->assertSee($words);
+        }
+    }
+
+    /** The log in ends over night, or in another tab. After the next log in every word stands in the form again, once. */
+    public function test_what_was_typed_waits_until_the_log_in_is_done(): void
+    {
+        $question = $this->checkup($this->doctor());
+        $page = route('desk.show', $question);
+        $this->asGuest()->from($page)->post($page, ['advice' => 'Less salt, please.'])->assertRedirect(route('login'));
+        $this->get(route('login'))->assertSee('everything you typed is kept');
+
+        $this->post(route('login'), ['email' => $question->doctor->user->email, 'password' => 'secret123'])->assertRedirect($page);
+        $this->get(route('desk'))->assertDontSee('Less salt, please.');
+        $this->get($page)->assertSee('Less salt, please.')->assertSee('What you typed is still here');
+        $this->get($page)->assertDontSee('Less salt, please.');
+        $this->assertNull($question->refresh()->advice);
+    }
+
+    /** An old phone proves a form only with the secret token, and after a night that one is too old. */
+    public function test_a_form_that_was_open_for_too_long_comes_back_with_everything_in_it(): void
+    {
+        $this->app['env'] = 'local';                         // the check of the secret token is switched off while testing
+        $form = route('reading.create', [$this->person, 'type' => 'symptom']);
+        $this->from($form)->post(route('reading.store', $this->person), ['type' => 'symptom', 'note' => 'Dizzy since noon', 'password' => 'x'])->assertRedirect($form);
+        $this->assertSame(['type', 'note'], array_keys(session('_old_input')));                       // never a password
+        $this->get($form)->assertSee('Dizzy since noon')->assertSee('Press the button once more');
+        $this->assertDatabaseCount('readings', 0);
     }
 
     /** On top of the limit for the whole site: 60 forms in a minute, 600 for all guests of one address. */
@@ -64,7 +100,8 @@ class SafetyTest extends TestCase
             ->filter(fn ($route) => ! in_array('GET', $route->methods()) && preg_grep('/^throttle:/', $route->gatherMiddleware()))->map->uri();
 
         $this->assertEqualsCanonicalizing([
-            'login', 'register', 'register/code', 'forgot-password', 'reset-password', 'account/password', 'account',
+            'start', 'login', 'login/key', 'admin/key', 'register', 'register/code', 'forgot-password', 'reset-password', 'contact',
+            'account/address', 'account/address/code', 'account/password', 'account',
             'demo/{role}', 'sample', 'invite/{token}', 'people/{person}/invites', 'desk/papers',
             'people/{person}/ask/{doctor}', 'people/{person}/checkups/{checkup}/complaint', 'people/{person}/prescription', 'blood/requests', 'blood/requests/{id}/answer',
         ], $forms->values()->all());

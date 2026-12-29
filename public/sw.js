@@ -3,8 +3,8 @@
      Pages with health records are never stored on the phone. The offline page holds all first aid topics.
   2. Shows a reminder when our server wakes the phone (js/remind.js).
 */
-const STORE = 'app-5';
-const FILES = ['/offline', '/css/app.css', '/js/app.js', '/js/remind.js', '/js/theme.js', '/icons.svg', '/img/icon.svg',
+const STORE = 'app-6-' + location.search;      // sw.js?bn or sw.js?en: with the language the kept pages change too
+const FILES = ['/offline', '/css/app.css', '/js/app.js', '/js/remind.js', '/js/theme.js', '/icons.svg', '/doodles.svg', '/img/icon.svg',
   '/fonts/anek-bengali.woff2', '/fonts/anek-latin.woff2', '/fonts/baloo-bengali-700.woff2', '/fonts/baloo-latin-700.woff2'];
 
 self.addEventListener('install', event => {

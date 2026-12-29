@@ -19,7 +19,10 @@ You may test on your own computer (see README) or with your own account on the l
 
 - Without a mail service (no key in `MAIL_PASSWORD`) new accounts open without a code, and the page says when an address already has an account. Such an account is not confirmed: when the owner of the address comes with Google or sets a new password by mail, the old password stops working.
 - All mails of a day are limited, because the mail service has a limit too. Somebody with many addresses could use them up. Then signing up by mail waits until the next day, and Google still works.
-- The admin logs in with a password only. There is no second step yet.
+- Everybody can use the app without an account. Such a guest is a temporary account without a password, it reaches no other person, and it is deleted a day after the last visit. One address can start 120 in an hour and 300 in a day, and there are never more than 1000.
+- An admin connects his phone at the first log in. Until then the password alone opens that one page, so he should do it right after the account was made.
+- Whoever holds the server can disconnect the phone of the admin (`php artisan admin:key`). That is the way back when the phone is lost.
+- The page Write to us takes any address as the sender. The mail says that nobody has checked it.
 - A report link for a doctor and the emergency card can be read by everyone who has the link. That is their purpose. The report link ends after 24 hours, the card can be switched off at any time.
 - Ids in addresses count up. Every page checks the permission, so a guessed id opens nothing.
 - The copy of the database is on the same server and is not encrypted.

@@ -2,7 +2,7 @@
   The river in front of the house under the sky of this hour. js/sky.js gives the colours and moves the sun.
   The line of the day goes from 5 in the morning (left) to midnight (right). With $slots every time that has medicine is a point on it.
 --}}
-@props(['slots' => []])
+@props(['slots' => [], 'tag' => 'section'])
 @php
     $place = function (Carbon\CarbonInterface $time) {
         $part = max(0, min(1, ($time->hour * 60 + $time->minute - 300) / 1140));
@@ -11,7 +11,7 @@
     };
     $line = collect(range(0, 24))->map(fn ($i) => ($i ? 'L' : 'M').$place(today()->setTime(5, 0)->addMinutes($i * 47)))->implode('');
 @endphp
-<section {{ $attributes->class('sky') }}>
+<{{ $tag }} {{ $attributes->class('sky') }}>
     <svg class="arc behind" viewBox="0 0 400 122" aria-hidden="true">
         <g class="sun" transform="translate(200 22)">{{-- js/sky.js puts it where it belongs --}}<circle class="halo" r="24"/><circle class="disc" r="14"/><path class="crater" d="M-5-4a2.8 2.8 0 1 0 .1 0zM5 2a2.2 2.2 0 1 0 .1 0zM-2 6a1.6 1.6 0 1 0 .1 0z"/></g>
     </svg>
@@ -26,4 +26,4 @@
         @endforeach
     </svg>
     {{ $slot }}
-</section>
+</{{ $tag }}>

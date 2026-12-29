@@ -9,6 +9,7 @@ use App\Models\Person;
 use App\Models\Reading;
 use App\Models\User;
 use App\Support\SystemCheck;
+use App\Support\Tally;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,8 +36,19 @@ class AdminSystemController extends Controller
                 __('Active in the last 7 days') => (clone $accounts)->where('seen_on', '>=', today()->subDays(6)->toDateString())->count(),
                 __('Phones with reminders') => Device::whereIn('user_id', (clone $accounts)->select('id'))->count(),
                 __('Entries today') => $days->first()->entries,
+                ...($admin->demo_room ? [] : $this->visitors()),
             ],
         ]);
+    }
+
+    /** From "Use it now" to an account: how many visitors of the last seven days went this way. */
+    private function visitors(): array
+    {
+        return [
+            __('Tried it without an account, 7 days') => Tally::of('guests', 7),
+            __('Opened an account after that, 7 days') => Tally::of('joined', 7),
+            __('Opened an account at once, 7 days') => Tally::of('new', 7),
+        ];
     }
 
     /** How many readings and taken medicines these people saved on each of the last days, today first. */

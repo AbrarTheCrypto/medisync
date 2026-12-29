@@ -13,8 +13,11 @@ class CleanInput extends TransformsRequest
 {
     private const NUMBERS = [
         'systolic', 'diastolic', 'pulse', 'value', 'birth_year', 'target_systolic', 'target_diastolic',
-        'morning', 'noon', 'evening', 'night', 'stock', 'add', 'days', 'phone', 'bmdc_no', 'bags', 'code',
+        'morning', 'noon', 'evening', 'night', 'stock', 'add', 'days', 'bags',
     ];
+
+    /** Here a zero in front counts. The date of a strip is typed on browsers that have no field for a month. */
+    private const DIGITS = ['phone', 'bmdc_no', 'code', 'expires_on'];
 
     /** Only two forms send a list: level[] of an invitation and medicines[] of a prescription. Any other list would break the page. */
     protected function cleanValue($key, $value)
@@ -36,7 +39,8 @@ class CleanInput extends TransformsRequest
         $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value);   // signs that nobody can see, like a zero byte, would stop passwords and dates
 
         return match (true) {
-            in_array($key, self::NUMBERS, true) => latinDigits($value),
+            in_array($key, self::NUMBERS, true) => preg_replace('/^0+(?=\d)/', '', latinDigits($value)),          // 080 is 80
+            in_array($key, self::DIGITS, true) => latinDigits($value),
             $key === 'email' => mb_strtolower($value),
             default => $value,
         };

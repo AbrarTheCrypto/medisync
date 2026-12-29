@@ -25,6 +25,14 @@ class AlarmTest extends TestCase
         $this->assertSame(['27 08:00 Morning medicine 💊, every 1'], $this->alarms($this->person));               // the own alarm needs no name
     }
 
+    /** Sixty letters fit into a name, but on the screen of a phone the alarm has to say which medicine it is. */
+    public function test_a_long_name_leaves_room_for_the_words_of_the_alarm(): void
+    {
+        $this->medicine(person: $uncle = $this->profileMadeBy($this->person->owner, ['name' => 'Muhammad Abdullahil Kafi Chowdhury Bhuiyan Talukder Sikder A', 'relation' => 'Other']));
+
+        $this->assertSame(['27 08:00 Muhammad Abdullahil Kafi: Morning medicine 💊, every 1', '26 22:00 Muhammad Abdullahil Kafi: Night medicine 💊, every 1'], $this->alarms($uncle));
+    }
+
     public function test_an_alarm_is_weekly_only_when_no_other_medicine_is_at_that_time(): void
     {
         $this->medicine(['morning' => 0, 'every' => 7, 'starts_at' => '2026-12-26']);

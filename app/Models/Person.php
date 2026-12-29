@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Person extends Model
 {
@@ -134,10 +135,10 @@ class Person extends Model
         return in_array($this->relation, ['Me', 'Other', null], true) ? __('Family') : __($this->relation);
     }
 
-    /** For alarms and reminders. Abbu and Ammu are called that at home, all others by their name. */
+    /** For alarms and reminders. Abbu and Ammu are called that at home, all others by the first words of their name: a phone shows only one line. */
     public function shortName(): string
     {
-        return in_array($this->relation, ['Father', 'Mother'], true) ? __($this->relation) : $this->name;
+        return in_array($this->relation, ['Father', 'Mother'], true) ? __($this->relation) : Str::limit($this->name, 30, '', preserveWords: true);
     }
 
     public function timeOf(string $slot): string

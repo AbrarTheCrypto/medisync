@@ -29,7 +29,7 @@ class GoogleTest extends TestCase
     {
         $this->get(route('google', $go))->assertRedirectContains('https://accounts.google.com/o/oauth2/v2/auth?client_id=our-id');
         $google = session('google');
-        $this->card = [...['aud' => 'our-id', 'sub' => '1234567890', 'nonce' => $google['nonce'], 'email' => 'Rafi@gmail.com', 'email_verified' => true, 'name' => 'Rafi Ahmed'], ...$card];
+        $this->card = [...['iss' => 'https://accounts.google.com', 'exp' => now()->addHour()->timestamp, 'aud' => 'our-id', 'sub' => '1234567890', 'nonce' => $google['nonce'], 'email' => 'Rafi@gmail.com', 'email_verified' => true, 'name' => 'Rafi Ahmed'], ...$card];
 
         return $this->get(route('google.back', ['state' => $google['state'], 'code' => 'abc', ...$query]));
     }
@@ -103,6 +103,8 @@ class GoogleTest extends TestCase
         $this->refused($this->comeBack(query: ['state' => 'wrong']));
         $this->refused($this->comeBack(query: ['code' => '']));
         $this->refused($this->comeBack(['aud' => 'another-site']));
+        $this->refused($this->comeBack(['iss' => 'https://example.com']));
+        $this->refused($this->comeBack(['exp' => now()->subMinute()->timestamp]));
         $this->refused($this->comeBack(['nonce' => 'from-another-visit']));
         $this->refused($this->comeBack(['email_verified' => false]));
         $this->refused($this->get(route('google.back', ['state' => '', 'code' => 'abc'])));      // never went to Google

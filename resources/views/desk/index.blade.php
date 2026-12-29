@@ -22,7 +22,7 @@
                         <x-field name="district" :label="__('District')" :value="$doctor?->district" maxlength="40" required/>
                     </div>
                     <x-field name="certificate" :label="__('Photo of the certificate')" :hint="$doctor ? __('Choose a file only to replace the old one') : __('JPG or PNG, up to 4 MB. Only the admin can open it.')">
-                        <input type="file" id="f-certificate" name="certificate" accept="image/jpeg,image/png,image/webp" aria-describedby="f-certificate-help" @unless ($doctor) required @endunless>
+                        <input type="file" id="f-certificate" name="certificate" accept="image/jpeg,image/png,image/webp" data-shrink aria-describedby="f-certificate-help" @unless ($doctor) required @endunless>
                     </x-field>
                     <button class="btn big wide"><x-icon name="send"/>{{ $doctor ? __('Send again') : __('Send to the admin') }}</button>
                 </form>

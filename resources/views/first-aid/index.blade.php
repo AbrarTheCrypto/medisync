@@ -10,6 +10,6 @@
                 <x-topics :topics="$groups[$group]"/>
             </section>
         @endforeach
-        <p class="empty" data-nothing hidden>{{ __('Nothing found. Call 16263, the health line of the government. In an emergency call 999.') }}</p>
+        <div class="empty" data-nothing hidden><x-doodle name="search"/><p>{{ __('Nothing found. Call 16263, the health line of the government. In an emergency call 999.') }}</p></div>
     </div>
 </x-open>

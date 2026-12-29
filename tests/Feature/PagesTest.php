@@ -163,7 +163,8 @@ class PagesTest extends TestCase
         $pages = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route) => in_array('GET', $route->methods()) && str_starts_with($route->getActionName(), 'App\\'))->map->getName();
 
-        $this->assertSame(['register.code', 'google', 'google.back', 'app'], $pages->diff($this->pagesOf(...array_keys(self::PAGES)))->values()->all());
+        // These have tests of their own: ContactTest, SecondKeyTest, SignUpTest, GoogleTest and AddressTest
+        $this->assertSame(['contact', 'key', 'register.code', 'google', 'google.back', 'address', 'address.code', 'app', 'key.new'], $pages->diff($this->pagesOf(...array_keys(self::PAGES)))->values()->all());
     }
 
     public function test_every_kind_of_record_can_be_shown_and_written(): void

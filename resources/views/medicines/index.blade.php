@@ -27,13 +27,14 @@
                             <span class="grow">
                                 <b>{{ $medicine->name }}</b><br>
                                 @if ($about = implode(', ', array_filter([
+                                    $medicine->every > 1 ? __('every.'.$medicine->every) : null,
                                     $medicine->food !== 'any' ? __('food.'.$medicine->food) : null,
                                     $medicine->every > 1 && ! $medicine->ends_at?->lte($medicine->nextDay()) ? __('Next: :day', ['day' => nearDay($medicine->nextDay())]) : null,
                                     $medicine->ends_at ? __('Until :day', ['day' => day($medicine->lastDay($person))]) : null,
                                 ])))<span class="soft">{{ $about }}</span><br>@endif
                                 @if ($tablets->state !== 'unknown')<small class="{{ $tablets->state === 'ok' ? 'soft' : 'bad strong' }}">{{ App\Support\Stock::inWords($tablets) }}</small>@endif
                             </span>
-                            <span class="num dose">{{ $medicine->dose() }}</span>
+                            <span class="num dose">{{ $medicine->tablets() }}</span>
                             @if ($can)<x-icon name="chevron-right" class="soft"/>@endif
                         </a>
                     </li>

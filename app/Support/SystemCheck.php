@@ -64,10 +64,13 @@ class SystemCheck
 
     private static function mail(): object
     {
-        $ok = Post::works();
+        $failed = Cache::get('mail:failed');
 
-        return self::line(__('Email'), $ok, $ok ? __('It is set up.') : __('It is not set up. New accounts open without a code, and nobody gets a link for a new password.'),
-            __('Fill in the lines with MAIL_ in the file .env.'));
+        return match (true) {
+            ! Post::works() => self::line(__('Email'), false, __('It is not set up. New accounts open without a code, and nobody gets a link for a new password.'), __('Fill in the lines with MAIL_ in the file .env.')),
+            $failed !== null => self::line(__('Email'), false, __('The last mail did not leave (:time).', ['time' => clock($failed)]), __('Compare MAIL_USERNAME and MAIL_PASSWORD. The reason stands in the log of the server.')),
+            default => self::line(__('Email'), true, __('It is set up.')),
+        };
     }
 
     private static function google(): object

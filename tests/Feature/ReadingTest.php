@@ -64,6 +64,34 @@ class ReadingTest extends TestCase
         ];
     }
 
+    /** A meter shows 095, and the lower number was typed first. The second one has to hear what is wrong. */
+    public function test_a_zero_in_front_of_a_number_does_not_matter(): void
+    {
+        $this->post($this->list, ['type' => 'bp', 'systolic' => '০৯৫', 'diastolic' => '060', 'pulse' => '070'])->assertSessionHasNoErrors();
+        $this->assertSame([95, 60, 70], array_values($this->newest()->only('systolic', 'diastolic', 'pulse')));
+        $this->post($this->list, ['type' => 'bp', 'systolic' => '080', 'diastolic' => '120'])
+            ->assertSessionHasErrors(['systolic' => 'The upper number has to be higher than the lower one. Did they change places?']);
+        $this->post($this->list, ['type' => 'sugar', 'value' => '06.4'])->assertSessionHasNoErrors();
+        $this->assertSame(6.4, $this->newest()->value);
+    }
+
+    /** On a bad line the answer gets lost, and somebody presses "Save" again. Nobody measures twice within a minute. */
+    public function test_the_same_form_twice_is_saved_once(): void
+    {
+        $pressure = ['type' => 'bp', 'systolic' => 132, 'diastolic' => 84, 'pulse' => '', 'context' => 'left'];
+        $this->post($this->list, $pressure);
+        $this->clockIs('12:00:40');
+        $this->post($this->list, $pressure)->assertRedirect("$this->list/{$this->newest()->id}");
+        $this->assertDatabaseCount('readings', 1);
+
+        $this->post($this->list, [...$pressure, 'diastolic' => 85]);                                  // corrected
+        $this->post($this->list, [...$pressure, 'taken_at' => '2026-12-25T08:00']);                   // copied from the memory of the meter
+        $this->post($this->list, [...$pressure, 'taken_at' => '2026-12-24T08:00']);
+        $this->clockIs('12:01');
+        $this->post($this->list, $pressure);                                                          // measured again, by chance the same
+        $this->assertDatabaseCount('readings', 5);
+    }
+
     /** The clock of a phone can be a few minutes fast, then "now" is saved. 02:00 in Greenwich is 08:00 in Dhaka. */
     public function test_another_time_can_be_given(): void
     {

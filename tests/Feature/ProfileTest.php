@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\PersonController;
 use App\Models\Person;
 use App\Models\User;
 use App\Support\DayPlan;
@@ -30,6 +31,21 @@ class ProfileTest extends TestCase
         return User::latest('id')->first();
     }
 
+    public function test_one_account_can_not_make_endless_profiles(): void
+    {
+        // Arif already looks after his own profile. Fill up to one below the limit.
+        $arif = $this->person->owner;
+        for ($i = 2; $i < PersonController::MOST; $i++) {
+            $this->profileMadeBy($arif);
+        }
+
+        // The last allowed profile still works, the one after it is refused and nothing is added.
+        $this->make(['name' => 'Last one'])->assertRedirect();
+        $full = Person::count();
+        $this->make(['name' => 'Too many'])->assertSessionHasErrors('name');
+        $this->assertSame($full, Person::count());
+    }
+
     public function test_only_a_profile_for_myself_belongs_to_me(): void
     {
         $arif = $this->person->owner;
@@ -40,6 +56,14 @@ class ProfileTest extends TestCase
         $this->assertSame([$arif->id, null], [$mine->owner_id, $father->owner_id]);
         $this->assertSame(['owner', 66], [$father->levelFor($arif), $father->age()]);             // the son looks after it as long as the father has no account
         $this->assertSame(['profile.created'], $father->activities()->pluck('action')->all());
+    }
+
+    public function test_a_second_tap_makes_no_second_profile(): void
+    {
+        $first = $this->make(['conditions' => ''])->headers->get('Location');
+        $this->make(['conditions' => ''])->assertRedirect($first);
+        $this->make(['name' => 'Chacha', 'relation' => 'Other']);
+        $this->assertSame(['Abba', 'Chacha'], Person::whereKeyNot($this->person->id)->pluck('name')->all());
     }
 
     public function test_mistakes_in_the_form_are_refused(): void

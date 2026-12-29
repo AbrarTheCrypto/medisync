@@ -64,6 +64,8 @@
 
                 @if ($person->is_sample)
                     <p class="note"><x-icon name="info"/><span>{{ __('This is an example that only you can see. In a profile of your own you give permission here with a link.') }}</span></p>
+                @elseif ($own && ! $me->isKnown())
+                    <x-needs-account>{{ __('Other people can help you here with a link, or take over their own profile.') }}</x-needs-account>
                 @elseif ($own)
                     @unless ($person->owner_id)
                         <section class="note">

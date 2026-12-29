@@ -1,5 +1,8 @@
 @php $doctor = old('role', $role) === 'doctor'; @endphp
 <x-gate :title="$doctor ? __('An account for a doctor') : __('Open an account')">
+    @if (App\Support\Guest::current() && ! $doctor)
+        <p class="note"><x-icon name="heart-pulse"/><span>{{ session('why') ?? __('Everything you have written until now stays and comes into this account.') }}</span></p>
+    @endif
     @if ($invited)<p class="note"><x-icon name="hand-heart"/><span>{{ __('You have an invitation. Log in or open an account, then it opens by itself.') }}</span></p>@endif
     @if ($doctor)<p class="soft">{{ __('You need your BMDC number and a photo of the certificate. The admin compares them before you can answer.') }}</p>@endif
     @if (config('services.google.id'))<x-google class="wide" :as="$doctor ? 'doctor' : null"/><p class="or">{{ __('or with email') }}</p>@endif

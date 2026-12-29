@@ -71,7 +71,9 @@ class GoogleController extends AuthController
         ])->json('id_token'), report: false);
 
         $card = json_decode(base64_decode(strtr(explode('.', (string) $answer)[1] ?? '', '-_', '+/')), true) ?? [];
-        $right = ($card['aud'] ?? null) === config('services.google.id')
+        $right = in_array($card['iss'] ?? null, ['https://accounts.google.com', 'accounts.google.com'], true)
+            && ($card['exp'] ?? 0) > now()->timestamp
+            && ($card['aud'] ?? null) === config('services.google.id')
             && ($card['nonce'] ?? null) === $google['nonce']
             && ($card['email_verified'] ?? false) === true;
 

@@ -78,6 +78,8 @@ class EmergencyTest extends TestCase
         $this->assertSame(['+880 1712-345678', '01812345678', '999', '16263', '01712345671', '01712345672'], Contact::orderBy('id')->pluck('phone')->all());
 
         $this->addNumber('01712345673')->assertSessionHasErrors('name');
+        $this->addNumber('01712345672')->assertSessionHasNoErrors();                                  // the same one again, by a second tap
+        $this->assertDatabaseCount('contacts', 6);
         $this->delete(route('contact.destroy', [$this->person, Contact::first()]));
         $this->addNumber('01712345673')->assertSessionHasNoErrors();
     }

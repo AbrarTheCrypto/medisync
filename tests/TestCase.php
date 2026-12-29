@@ -12,6 +12,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 /**
@@ -31,7 +33,8 @@ abstract class TestCase extends BaseTestCase
         $this->clockIs('12:00');
         app()->setLocale('en');                              // the first language of the app is Bangla, the tests read the English texts
         Http::preventStrayRequests();                        // no test may call a real server
-        config(['auth.timebox_duration' => 0]);              // a failed log in takes one second on the real site
+        Storage::fake('local');                              // and no test leaves files behind
+        Sleep::fake();                                       // a failed log in takes one second on the real site
         $this->person = $this->profileOf($this->member('Arif'));
         $this->logInAs($this->person->owner);
     }
@@ -46,6 +49,14 @@ abstract class TestCase extends BaseTestCase
     protected function logInAs(User $user): static
     {
         return $this->flushSession()->actingAs($user->fresh());
+    }
+
+    /** Somebody who has pressed "Use it now" and has no account. */
+    protected function asTemporary(): User
+    {
+        $this->asGuest()->post(route('start'))->assertRedirect(route('app'));
+
+        return $this->logInAs(auth()->user())->app['auth']->user();
     }
 
     /** Like a browser that was never here. */

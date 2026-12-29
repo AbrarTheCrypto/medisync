@@ -19,9 +19,13 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const say = bangla
   ? { yes: 'হ্যাঁ', no: 'না, থাক', stop: 'বন্ধ করুন', fill: 'এই ঘরটা পূরণ করুন।', pick: 'একটা বেছে নিন।', tick: 'এখানে টিক দিন।',
-      longer: 'আরেকটু খুলে লিখুন।', check: 'এটা আরেকবার দেখুন।', hold: 'কপি হয়নি। লেখাটা চেপে ধরে কপি করুন।', offline: 'ইন্টারনেট আছে কি না দেখুন।' }
+      longer: 'আরেকটু খুলে লিখুন।', check: 'এটা আরেকবার দেখুন।', hold: 'কপি হয়নি। লেখাটা চেপে ধরে কপি করুন।', offline: 'ইন্টারনেট আছে কি না দেখুন।',
+      unsaved: 'ইন্টারনেট নেই, তাই সেভ হয়নি। একটু পরে আবার চাপুন।', wait: 'এক মুহূর্ত, পাঠানো হচ্ছে।',
+      broken: 'আমাদের দিকে একটা সমস্যা হয়েছে। একটু পরে আবার চাপুন।' }
   : { yes: 'Yes', no: 'No, keep it', stop: 'Stop', fill: 'Please fill this in.', pick: 'Choose one.', tick: 'Tick this box.',
-      longer: 'Write a little more.', check: 'Please check this.', hold: 'Not copied. Press and hold the text to copy it.', offline: 'Please check the internet.' };
+      longer: 'Write a little more.', check: 'Please check this.', hold: 'Not copied. Press and hold the text to copy it.', offline: 'Please check the internet.',
+      unsaved: 'There is no internet, so nothing was saved. Press again in a moment.', wait: 'One moment, it is being sent.',
+      broken: 'Something broke on our side. Press again in a moment.' };
 
 /* element('button', { className: 'btn', textContent: 'Yes' }) */
 const element = (name, properties = {}, ...children) => {
@@ -96,11 +100,17 @@ document.addEventListener('submit', async event => {
     if (await ask(form.dataset.ask)) { form.dataset.sure = 'yes'; form.requestSubmit(); }
     return;
   }
+  delete form.dataset.sure;                                         // the next time it is asked again
+  if (form.matches('.busy')) return event.preventDefault();         // no double taps
+  if (!navigator.onLine && form.method === 'post') {                // here and not on the error page of the browser: what was typed stays
+    event.preventDefault();
+    return showToast(say.unsaved);
+  }
   if (form.matches('[data-remove]')) return removeRow(event, form);
 
-  if (form.matches('.busy')) return event.preventDefault();         // no double taps
   form.classList.add('busy');
-  if (!form.dataset.swap) return setTimeout(() => form.classList.remove('busy'), 4000);       // an ordinary form: the browser sends it
+  waiting(true);
+  if (!form.dataset.swap) return;                                   // an ordinary form: the browser sends it, and another page comes
 
   event.preventDefault();
   sending = true;
@@ -109,16 +119,35 @@ document.addEventListener('submit', async event => {
   if (button?.name) data.append(button.name, button.value);         // the button that was pressed belongs to the form too
   const answer = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'text/html' } }).catch(() => null);
   const next = answer?.ok && await readPage(answer).catch(() => null);
-  const how = { address: form.dataset.swap === 'page' && answer?.url, saved: form.elements._method?.value !== 'delete' };
+  const isPhoto = form.dataset.swap === 'photo';                    // the list that was read out of it is like a new page: begin at the top
+  const how = { address: (isPhoto || form.dataset.swap === 'page') && answer?.url, saved: form.elements._method?.value !== 'delete', ...(isPhoto && { moved: true }) };
   if (!next || !swapPage(next, how)) withoutSwap(form, answer);
-  form.classList.remove('busy');
+  waiting(false);
   sending = false;
 });
 
+/* Something is on its way. After half a second a thin line runs along the top of the page (app.css), so that nobody presses a second time. */
+let patience;
+function waiting(yes) {
+  root.classList.toggle('waits', yes);
+  clearTimeout(patience);
+  if (!yes) return $$('.busy').forEach(form => form.classList.remove('busy'));
+  setTimeout(() => { if (root.matches('.waits')) $('[data-said]').textContent = say.wait; }, 1500);         // for a screen reader
+  patience = setTimeout(waiting, 30000, false);                     // no answer at all: everything can be pressed again
+}
+addEventListener('pageshow', () => waiting(false));                 // the browser went back to a page that was already gone
+
 /* The answer does not fit into this page. */
 function withoutSwap(form, answer) {
-  if (form.dataset.swap !== 'page') return location.reload();       // it has changed meanwhile, or there is no internet: the offline page explains it
-  if (!answer) return showToast(say.offline);                       // what was typed stays
+  if (!answer || answer.status >= 500) {                            // no internet, or our server has a problem. What was typed stays,
+    if (/dose|slot|photo/.test(form.dataset.swap)) {                // a tick that came too early goes
+      $('#page').replaceChildren(...new DOMParser().parseFromString(seen, 'text/html').body.childNodes);
+      window.sky?.rest();
+      start();
+    }
+    return showToast(answer ? say.broken : say.unsaved);
+  }
+  if (form.dataset.swap !== 'page') return location.reload();       // it has changed meanwhile
   if (answer.redirected) location.href = answer.url;                // a page with another frame, like the log in page
   else form.submit();                                               // an error: the browser shows the page that explains it
 }
@@ -135,8 +164,8 @@ function goToMistake() {
 
 /* Takes #page out of the answer and puts it in place of the old one. With an address it can be another page: then the title, the menus
    and the look of the frame change too. When something was saved, it sounds. */
-function swapPage(next, { address, saved, message } = {}) {
-  const now = $('#page'), fresh = $('#page', next), moved = address && address !== location.href.split('#')[0];
+function swapPage(next, { address, moved = address && address !== location.href.split('#')[0], saved, message } = {}) {
+  const now = $('#page'), fresh = $('#page', next);
   if (!now || !fresh) return false;
   if (saved && !$('.sorry, ' + mistake, next)) +fresh.dataset.alert ? play.alert(+fresh.dataset.alert) : play.saved();
 
@@ -147,7 +176,7 @@ function swapPage(next, { address, saved, message } = {}) {
     now.replaceWith(fresh);
     window.sky?.rest(+next.documentElement.dataset.minute);           // the sun goes on (js/sky.js)
     open.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
-    const spot = moved ? $('h1', fresh) : held && document.getElementById(held);
+    const spot = moved ? $('h1', fresh) : held && (document.getElementById(held) ?? fresh);      // what was pressed can be gone, like a medicine that was bought
     if (spot) { spot.tabIndex = -1; spot.focus({ preventScroll: true }); }
     if (moved) scrollTo(0, 0);
     $$('[data-toast]').forEach(toast => toast.remove());
@@ -175,7 +204,8 @@ async function removeRow(event, form) {
     method: 'DELETE',
     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': form.elements._token.value },
   }).catch(() => null);
-  if (!response?.ok) return location.reload();
+  if (!response) return showToast(say.unsaved);
+  if (!response.ok) return location.reload();
 
   const { message } = await response.json();
   if (!calm) await form.closest('li').animate({ opacity: 0, transform: 'translateX(40px)' }, 220).finished;
@@ -195,18 +225,42 @@ function showTaken(form) {
   $(`.hello [data-part="${part}"]`)?.setAttribute('class', 'part done');
 }
 
-/* Every half minute: may this page still be seen? After a log out, or when the permission ended, it closes by itself.
-   The Today page also shows what another family member has marked on their own phone. */
-setInterval(async () => {
+/* Every half minute, and when somebody comes back to the app: may this page still be seen? After a log out, or when the permission ended,
+   it closes by itself. The Today page also shows what another family member has marked on their own phone. */
+async function look() {
   const page = $('body:is(.with-side, .easy, .staff) #page');               // the pages behind the login
-  if (!page || sending || document.hidden || $(':popover-open, dialog[open]')) return;
+  if (!page || sending || document.hidden || $(':is(:popover-open, dialog[open], .menu.open)')) return;
   const answer = await fetch(location.href, { headers: { Accept: 'text/html' } }).catch(() => null);
   if (sending || !page.isConnected) return;                                 // a form was faster, its answer is newer
+  if (answer?.redirected && answer.url.endsWith('/login')) return loggedOut(page);
   if (answer?.redirected || [401, 403, 404].includes(answer?.status)) return location.reload();
   if (!answer?.ok || !page.matches('[data-live]')) return;
   const next = await readPage(answer);
   if (!sending && page.isConnected && $('#page', next)?.innerHTML !== seen) swapPage(next);
-}, 30000);
+}
+setInterval(look, 30000);
+document.addEventListener('visibilitychange', look);
+
+/* Words that somebody has typed go to the server once more. It keeps them until the log in is done (KeepTyped.php). */
+function loggedOut(page) {
+  const typed = $$('form[method="post"]', page).find(form => $$('textarea, input:not([type="hidden"], [type="file"], [type="password"])', form).some(box => box.value !== box.defaultValue));
+  if (typed) typed.submit(); else location.reload();
+}
+
+/* A guest without an account hears after two minutes that an account keeps everything, or sooner when he has written two things of his own.
+   "Later" means five more minutes. Never while he types, while something else is open, or while the page is not looked at. */
+function offerAccount(box) {
+  const minute = 60000, memory = { get: key => { try { return +sessionStorage.getItem(key); } catch { return 0; } }, set: (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* then it counts from this page */ } } };
+  let at = memory.get('offer-at') || Date.now() + 2 * minute;
+  const next = time => { at = time; memory.set('offer-at', at); };
+  next(+box.dataset.written > 1 && !memory.get('offer-seen') ? Math.min(at, Date.now() + 4000) : at);
+  box.addEventListener('close', () => { memory.set('offer-seen', 1); next(Date.now() + 5 * minute); });
+  setInterval(() => {
+    if (Date.now() < at || sending || document.hidden || $(':popover-open, dialog[open]') || document.activeElement?.matches('input, textarea, select')) return;
+    box.showModal();
+    $('h2', box).focus();                                                  // it is read out loud, and no button is pressed by accident
+  }, 1000);
+}
 
 /* "Are you sure?" The answer is true or false. */
 const ask = question => new Promise(answer => {
@@ -240,6 +294,7 @@ function keypad(form) {
 
   $('[data-keys]', form).hidden = false;
   boxes.forEach((box, i) => {
+    box.removeAttribute('maxlength');                                     // or " 128" from a message would arrive as " 12"
     if (matchMedia('(pointer: coarse)').matches) box.inputMode = 'none';  // our own keys instead of the keyboard of the phone
     box.addEventListener('focus', () => {
       current = i;
@@ -249,9 +304,10 @@ function keypad(form) {
       next.classList.toggle('save', !!ready);
     });
     box.addEventListener('input', () => {
-      box.value = digits(latin(box.value).replace(/\D/g, ''));
+      const numbers = latin(box.value).match(/\d+/g) ?? [''];                // "128/84" out of a message fills two boxes
+      numbers.slice(0, boxes.length - i).forEach((number, n) => { boxes[i + n].value = digits(number.slice(0, 3)); });
       changed();
-      if (isFull(latin(box.value)) && i < 2) go(i + 1);
+      if (i < 2 && (numbers[1] || isFull(latin(box.value)))) go(i + numbers.length);
     });
   });
 
@@ -402,20 +458,24 @@ function takePhoto(input) {
     input.closest('.snap').append(element('img', { src: myPhoto, alt: '' }));
     input.form.classList.add('is-reading');
     $('[data-reading]', input.form).hidden = false;
-    try {
-      const small = new DataTransfer();
-      small.items.add(await shrink(file));
-      input.files = small.files;
-    } catch { /* an old browser sends the photo as it is */ }
+    await shrink(input);
     input.form.requestSubmit();
   });
 }
-async function shrink(file) {
+
+/* A phone makes photos of 10 MB, the site takes 4. So the browser puts a smaller copy into the form. */
+async function shrink(input) {
+  try {
+    const [file] = input.files, small = new DataTransfer();
+    small.items.add(new File([await smallCopy(file)], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+    input.files = small.files;
+  } catch { /* an old browser sends the photo as it is */ }
+}
+async function smallCopy(file) {
   const photo = await createImageBitmap(file), scale = Math.min(1, 2200 / Math.max(photo.width, photo.height));
   const canvas = element('canvas', { width: photo.width * scale, height: photo.height * scale });
   canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', .85));
-  return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+  return new Promise(done => canvas.toBlob(done, 'image/jpeg', .85));
 }
 
 /* The list that was read: a changed dose is explained again, and what is not ticked turns pale */
@@ -546,6 +606,7 @@ document.addEventListener('click', async event => {
   if (button.matches('[data-set]')) { settings[button.dataset.set].set(button.value); play.saved(); }
   if (button.matches('[data-size-toggle]')) settings.size.set(sizes[(sizes.indexOf(root.dataset.size) + 1) % sizes.length]);
   showSettings();
+  if (button.matches('a[href^="http"]:not([target], [download], [href*="#"])') && !(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey)) waiting(true);
   if (button.matches('[data-copy]')) {
     try { await navigator.clipboard.writeText(button.dataset.copy); showToast(button.dataset.done); } catch { showToast(say.hold); }
   }
@@ -563,6 +624,13 @@ document.addEventListener('click', async event => {
   if (button.matches('[data-hear]')) {                                       // three keys, something saved, a warning
     for (const [name, pause] of [['click', 170], ['click', 170], ['click', 700], ['saved', 900], ['alert', 0]]) { play[name](1); await wait(pause); }
   }
+});
+
+/* An iPhone before iOS 17 does not know popover: there the button opens and closes its menu from here (app.css hides it until then) */
+if (!('popover' in HTMLElement.prototype)) document.addEventListener('click', ({ target }) => {
+  const menu = document.getElementById(target.closest('[popovertarget]')?.getAttribute('popovertarget'));
+  $$('.menu.open').forEach(open => { if (open !== menu && !open.contains(target)) open.classList.remove('open'); });
+  menu?.classList.toggle('open');
 });
 
 /* The first page: two sliders that say what a pressure means and what to do */
@@ -663,8 +731,10 @@ const parts = {
   '[data-keypad]': keypad,
   '[data-again]': measureAgain,
   '[data-reminders]': remindButton,
+  '[data-join]': offerAccount,
   '[data-dose-form]': doseForm,
   '[data-photo]': takePhoto,
+  '[data-shrink]': input => input.addEventListener('change', () => shrink(input)),
   '[data-found]': foundList,
   '[data-my-photo]': box => { if (myPhoto) { box.hidden = false; box.append(element('img', { src: myPhoto, alt: '' })); } },
   '[data-chart]': figure => resized.observe(figure),

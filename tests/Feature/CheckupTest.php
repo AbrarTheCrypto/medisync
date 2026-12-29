@@ -139,8 +139,9 @@ class CheckupTest extends TestCase
     public function test_a_complaint_lowers_the_score_only_when_the_admin_agrees(): void
     {
         $this->answer($checkup = $this->checkup($this->doctor));
-        $this->family()->post(route('checkup.complaint', [$this->person, $checkup]), ['reason' => 'He asked for money.'])->assertSessionHasNoErrors();
-        $this->assertSame(100, $this->score());
+        $complain = fn () => $this->family()->post(route('checkup.complaint', [$this->person, $checkup]), ['reason' => 'He asked for money.'])->assertSessionHasNoErrors();
+        [$complain(), $complain()];                          // a second tap is no second complaint, it would cost 25 points more
+        $this->assertSame([1, 100], [Complaint::count(), $this->score()]);
 
         $this->logInAs($admin = $this->user('admin'))->post(route('admin.complaint', Complaint::first()), ['status' => 'upheld']);
         $this->assertSame(75, $this->score());

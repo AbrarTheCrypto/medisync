@@ -19,13 +19,13 @@ services:
       # "Continue with Google": https://console.cloud.google.com/auth/clients
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      # Mails with codes and links go through https://resend.com. MAIL_PASSWORD is the key from there. Without it no mail leaves.
+      # Mails with codes and links. Without MAIL_PASSWORD no mail leaves, and new accounts open without a code. Two ways:
+      # Gmail: MAIL_USERNAME is the address, MAIL_PASSWORD is an app password from https://myaccount.google.com/apppasswords
+      # https://resend.com: MAIL_USERNAME stays "resend", MAIL_PASSWORD is the key from there, and the domain is confirmed there
+      MAIL_USERNAME: ${MAIL_USERNAME:-resend}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_HOST: smtp.resend.com
-      MAIL_PORT: 465
-      MAIL_SCHEME: smtps
-      MAIL_USERNAME: resend
-      MAIL_FROM_ADDRESS: no-reply@medisync.uniquelabz.com
+      # Where "Write to us" goes. Empty: the page is not there.
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
       # true: the log in page has four practice accounts (son, father, doctor, admin), for a presentation
       DEMO_ROOMS: ${DEMO_ROOMS:-false}
       # true: three invented doctors answer by the rules of the app. false: they and their answers are removed at the next start

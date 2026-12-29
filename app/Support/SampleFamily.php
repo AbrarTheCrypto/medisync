@@ -33,10 +33,11 @@ class SampleFamily
             $person->log('profile.created');
         }
 
-        $father->checkups()->create([
+        $question = $father->checkups()->create([
             'doctor_id' => SampleDoctors::of('Heart')?->id, 'asked_by' => $user->id, 'question' => __(self::QUESTION), 'advice' => __(self::ANSWER), 'status' => 'answered',
             'seen_at' => now()->subDays(2), 'answered_at' => now()->subDay(), 'next_visit' => today()->addDays(12),
         ]);
+        $question->forceFill(['created_at' => now()->subDays(2)->subHour()])->save();       // asked before it was read and answered
     }
 
     /** Only the example goes, the own profiles stay. */

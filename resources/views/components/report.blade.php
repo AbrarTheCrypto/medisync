@@ -36,7 +36,7 @@
         @if ($week->sum('total'))
             <h3>{{ __('Taken in the last seven days') }}</h3>
             <ol class="week">
-                @foreach ($week as $day)<li><span><x-ring :day="$day"/>{{ shortDay($day->day) }}<br>{{ num($day->taken.'/'.$day->total) }}</span></li>@endforeach
+                @foreach ($week as $day)<li><x-ring :day="$day"/>{{ shortDay($day->day) }} <b>{{ $day->total ? num($day->taken.'/'.$day->total) : '-' }}</b></li>@endforeach
             </ol>
         @endif
     </section>

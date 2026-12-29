@@ -9,7 +9,9 @@
     <div class="page" id="page">
         <x-title :text="__('Blood bank')"><x-slot:sub>{{ __('Ask for blood, or say that you can give. A phone number is shown only after somebody has said yes.') }}</x-slot:sub></x-title>
 
-        @if ($user)
+        @if ($user && ! $user->isKnown())
+            <x-needs-account>{{ __('To ask for blood or to help as a donor you need an account. It is free.') }}</x-needs-account>
+        @elseif ($user)
             <div class="cols">
                 <div class="stack">
                     <div class="ways">
