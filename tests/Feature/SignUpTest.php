@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\Letter;
 use App\Models\User;
+use App\Support\Post;
 use App\Support\SignUp;
 use App\Support\SystemCheck;
 use Illuminate\Support\Facades\Hash;
@@ -114,6 +115,17 @@ class SignUpTest extends TestCase
         $this->assertSame(route('login'), $mail->button[1]);
         $this->type('none')->assertSessionHasErrors('code');
         $this->assertSame(1, User::where('email', $email)->count());
+    }
+
+    /** The rules for an address allow quotes, comments and brackets. Nobody has such an address, but somebody may try with it to talk to the mail server. */
+    public function test_a_mail_goes_only_to_a_plain_address(): void
+    {
+        foreach (['"a b"@example.com', "\"a\r\n RCPT TO:<c@example.com>\"@example.com", 'a(note)@example.com', 'a@[127.0.0.1]', "a@example.com\r\nBcc: c@example.com"] as $trick) {
+            $this->assertFalse(Post::send($trick, Letter::code('123456')), $trick);
+            $this->register(['email' => $trick])->assertSessionHasErrors();
+        }
+        Mail::assertNothingSent();
+        $this->assertTrue(Post::send("o'neil.rafi+medi@mail.example.com", Letter::code('123456')));
     }
 
     public function test_nobody_can_fill_a_mailbox_or_become_an_admin(): void

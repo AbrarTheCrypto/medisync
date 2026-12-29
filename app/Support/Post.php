@@ -28,7 +28,8 @@ class Post
     /** False when the mail did not leave: too many, or the mail server gave no answer. */
     public static function send(string $email, Letter $letter): bool
     {
-        if (str_ends_with($email, '.invalid')) {             // the invented doctors have no mailbox
+        // The invented doctors have no mailbox. And an address with a space, a quote or a bracket in it is a trick against the mail server.
+        if (str_ends_with($email, '.invalid') || ! preg_match('/^[^\s"<>()\[\],:;\\\\]+@[^\s"<>()\[\],:;\\\\]+$/u', $email)) {
             return false;
         }
 
